@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFFFFF">
+<title>บันทึกน้ำหนักผ้า — บริษัท ธาราเซอร์วิส จำกัด</title>
+<style>
+  :root {
+    --bg-canvas: #F5F6F8;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F0F2F5;
+    --bg-hover: #F8F9FB;
+    --border: #E2E6EC;
+    --border-strong: #CBD2DC;
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --success-bg: #ECFDF3;
+    --success-text: #067647;
+    --success-border: #ABEFC6;
+    --warn-bg: #FEF6EE;
+    --warn-text: #B54708;
+    --warn-border: #F9DBAF;
+    --hk-bg: #EEF3F9;
+    --fb-bg: #F6F1E9;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Segoe UI Variable', 'IBM Plex Sans Thai', 'Leelawadee UI', 'Tahoma', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 75;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .brand-header {
+    padding: 16px 14px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .close-sidebar-btn {
+    display: none;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 2px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0 0 10px;
+  }
+
+  .overall-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .progress-fill.complete { background: #10B981; }
+
+  /* Mode Switcher inside Sidebar */
+  .mode-switch-wrap {
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+  }
+
+  .mode-btn {
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: var(--bg-surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.07);
+  }
+
+  .sidebar-search-wrap {
+    padding: 8px 12px 4px;
+  }
+
+  .sidebar-search {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .sidebar-search:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .nav-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 10px 24px;
+  }
+
+  .nav-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 8px 10px 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    margin-bottom: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .nav-item:hover { background: var(--bg-hover); }
+
+  .nav-item.active {
+    background: var(--accent-soft);
+    border-color: #BFDBFE;
+    color: #1E40AF;
+    font-weight: 600;
+  }
+
+  .nav-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .nav-item-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .nav-count.done { background: var(--success-bg); color: var(--success-text); }
+  .nav-count.partial { background: var(--warn-bg); color: var(--warn-text); }
+
+  .mini-bar {
+    height: 3px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .mini-bar-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+  .mini-bar-fill.done { background: #10B981; }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .menu-btn {
+    display: none;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .page-subtitle {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .save-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn:hover { background: var(--bg-subtle); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-danger {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+  }
+
+  .btn-danger:hover {
+    background: #B91C1C;
+    border-color: #B91C1C;
+  }
+
+  .btn-del {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn-del:hover {
+    background: #FEF3F2;
+    color: #B42318;
+    border-color: #FECDCA;
+  }
+
+  .m-card-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .toast-undo {
+    margin-left: 10px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.12);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toast-undo:hover {
+    background: rgba(255,255,255,0.24);
+  }
+
+  .toast.interactive {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .workspace {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 24px 36px;
+  }
+
+  /* KPI Strip */
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .kpi-bar.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .kpi-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--border);
+  }
+
+  .kpi-cell:last-child { border-right: none; }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  .kpi-value.ok { color: var(--success-text); }
+  .kpi-value.pending { color: var(--warn-text); }
+  .kpi-value.accent { color: var(--accent); }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+  }
+
+  .seg-btn {
+    height: 32px;
+    padding: 0 11px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+
+  .search-input {
+    height: 36px;
+    width: 240px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text-primary);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  }
+
+  /* Desktop Table */
+  .table-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th.center, td.center { text-align: center; }
+  th.num, td.num { text-align: center; font-variant-numeric: tabular-nums; }
+
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr.clickable-row { cursor: pointer; }
+  tr.clickable-row:hover td { background: var(--bg-hover); }
+
+  tr.cat-banner td {
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+    color: var(--text-primary);
+  }
+  tr.cat-banner.hk td { background: var(--hk-bg); }
+  tr.cat-banner.fb td { background: var(--fb-bg); }
+
+  .cat-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .cat-tag.hk { background: var(--hk-bg); color: #1E3A5F; }
+  .cat-tag.fb { background: var(--fb-bg); color: #6B4423; }
+
+  .sub-item-name {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .cell-input {
+    width: 100%;
+    min-width: 78px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-hover);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .cell-input.note-input {
+    min-width: 130px;
+    text-align: left;
+  }
+
+  .cell-input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  }
+
+  .cell-input.filled {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    font-weight: 600;
+  }
+
+  /* Mobile Cards */
+  .mobile-list { display: none; }
+
+  .m-cat-header {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    margin: 12px 0 8px;
+    border: 1px solid var(--border);
+  }
+  .m-cat-header:first-child { margin-top: 0; }
+  .m-cat-header.hk { background: var(--hk-bg); }
+  .m-cat-header.fb { background: var(--fb-bg); }
+
+  .m-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .m-card.is-done { border-color: #C7EBD5; }
+
+  .m-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .m-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .m-card-num {
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-weights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .m-extra-grid {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 8px;
+  }
+
+  .m-field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .m-field input {
+    width: 100%;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-hover);
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--text-primary);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-field input.m-note { text-align: left; font-size: 15px; }
+
+  .m-field input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+  }
+
+  .m-field input.filled {
+    background: #FFFFFF;
+    border-color: #94A3B8;
+    font-weight: 600;
+  }
+
+  .m-hotel-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .m-hotel-card:active { background: var(--bg-hover); }
+
+  .m-hotel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .m-hotel-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .m-hotel-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pill-done {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+  }
+
+  .pill-partial {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-border);
+  }
+
+  .pill-empty {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+  }
+
+  .modal-title { font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+  .form-group { margin-bottom: 12px; }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+
+  .form-control {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 16px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 10px);
+    background: #1F2937;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Google Sheets Real-time Sync Controls */
+  .sync-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #9CA3AF;
+    flex-shrink: 0;
+  }
+  .sync-dot.connected { background: #16A34A; }
+  .sync-dot.syncing { background: #D97706; animation: syncPulse 1s ease-in-out infinite; }
+  .sync-dot.error { background: #DC2626; }
+  @keyframes syncPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .modal-box.wide { max-width: 520px; }
+  .sync-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .sync-status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sync-status-text {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .sync-status-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .form-hint {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .settings-tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .settings-tools-row .btn {
+    height: 36px;
+    font-size: 12.5px;
+    padding: 0 12px;
+  }
+  .setup-steps-box {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  .setup-steps-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+    user-select: none;
+  }
+  .setup-steps-box ol {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+  .setup-steps-box li { margin-bottom: 4px; }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed;
+      left: -300px;
+      top: 0;
+      bottom: 0;
+      width: 288px;
+      z-index: 80;
+      transition: left 0.2s ease;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+    }
+    .sidebar.open { left: 0; }
+    .menu-btn { display: inline-flex; align-items: center; }
+    .close-sidebar-btn { display: inline-flex; align-items: center; }
+  }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 10px 14px; gap: 10px; }
+    .page-title { font-size: 16.5px; }
+    .page-subtitle { font-size: 12px; }
+    .save-hint { display: none; }
+    .topbar-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .btn { height: 38px; padding: 0 10px; font-size: 13px; }
+    .workspace { padding: 12px 12px 32px; }
+    .kpi-bar.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-bar.cols-4 .kpi-cell:nth-child(1),
+    .kpi-bar.cols-4 .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+    .kpi-bar.cols-4 .kpi-cell:nth-child(2) { border-right: none; }
+    .kpi-cell { padding: 10px 8px; text-align: center; }
+    .kpi-label { font-size: 11px; }
+    .kpi-value { font-size: 18px; }
+    .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .toolbar-left { width: 100%; flex-direction: column; align-items: stretch; }
+    .segmented { display: flex; width: 100%; }
+    .seg-btn { flex: 1; height: 36px; font-size: 12.5px; padding: 0 6px; }
+    .search-input { width: 100%; height: 40px; font-size: 16px; }
+    .desktop-table-wrap { display: none; }
+    .mobile-list { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-header">
+      <div class="brand-top-row">
+        <div>
+          <h1 class="brand-title">ธาราเซอร์วิส</h1>
+          <p class="brand-sub">ระบบบันทึกน้ำหนักผ้า HK / FB</p>
+        </div>
+        <button class="close-sidebar-btn" id="closeSidebarBtn" type="button">ปิด</button>
+      </div>
+      <div class="overall-progress-meta">
+        <span>บันทึกแล้วทั้งหมด</span>
+        <strong id="overallText">0 / 0</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="overallBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="mode-switch-wrap">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeHotelBtn">ตามโรงแรม</button>
+        <button type="button" class="mode-btn" id="modeLinenBtn">ตามชนิดผ้า</button>
+      </div>
+    </div>
+
+    <div class="sidebar-search-wrap" id="sidebarSearchWrap" style="display:none">
+      <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="ค้นหาชนิดผ้า...">
+    </div>
+
+    <div class="nav-scroll" id="sidebarNav"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" type="button">เลือกเมนู</button>
+        <div style="min-width:0">
+          <h2 class="page-title" id="pageTitle">ภาพรวมทุกโรงแรม</h2>
+          <p class="page-subtitle" id="pageSubtitle">เลือกโรงแรมหรือชนิดผ้าเพื่อบันทึกน้ำหนัก</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="save-hint" id="saveHint">บันทึกอัตโนมัติ</span>
+        <button class="btn sync-btn" id="sheetsBtn" type="button" title="ตั้งค่าฐานข้อมูล Google Sheets เรียลไทม์">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncBtnLabel">เชื่อมต่อชีต</span>
+        </button>
+        <input type="file" id="xlsxFileInput" accept=".xlsx" style="display:none">
+        <button class="btn" id="importBtn" type="button">นำเข้า Excel</button>
+        <button class="btn" id="addItemBtn" type="button" style="display:none">เพิ่มรายการผ้า</button>
+        <button class="btn btn-primary" id="exportBtn" type="button">ส่งออก Excel</button>
+      </div>
+    </header>
+
+    <section class="workspace" id="workspace"></section>
+  </main>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="addModalTitle">เพิ่มรายการผ้าใหม่</h3>
+    <div class="form-group" id="addHotelGroup" style="display:none">
+      <label class="form-label" for="newItemHotel">โรงแรม</label>
+      <select class="form-control" id="newItemHotel"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="newItemCat">หมวดหมู่ผ้า</label>
+      <select class="form-control" id="newItemCat">
+        <option value="HK">หมวด HK (ผ้าห้องพัก / Housekeeping)</option>
+        <option value="FB">หมวด FB (ผ้าห้องอาหาร / Food &amp; Beverage)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="newItemName">ชื่อรายการผ้า</label>
+      <input class="form-control" id="newItemName" type="text" placeholder="เช่น ผ้าคลุมเตียง, ผ้าม่าน">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelModalBtn" type="button">ยกเลิก</button>
+      <button class="btn btn-primary" id="confirmAddBtn" type="button">เพิ่มรายการ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" id="delModal">
+  <div class="modal-box">
+    <h3 class="modal-title">ยืนยันลบรายการผ้า</h3>
+    <p id="delModalDesc" style="margin:0 0 8px;color:var(--text-secondary);font-size:14px;line-height:1.55"></p>
+    <div class="modal-actions">
+      <button class="btn" id="cancelDelBtn" type="button">ยกเลิก</button>
+      <button class="btn btn-danger" id="confirmDelBtn" type="button">ลบรายการ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Sheets Real-time Settings Modal -->
+<div class="modal-backdrop" id="sheetsModal">
+  <div class="modal-box wide">
+    <h3 class="modal-title">ฐานข้อมูล Google Sheets (เรียลไทม์)</h3>
+
+    <div class="sync-status-card">
+      <div class="sync-status-left">
+        <span class="sync-dot" id="modalSyncDot"></span>
+        <span class="sync-status-text" id="modalSyncText">ยังไม่เชื่อมต่อ (เก็บเฉพาะในเครื่องนี้)</span>
+      </div>
+      <span class="sync-status-meta" id="modalSyncMeta">—</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="sheetsUrlInput">ลิงก์ Google Apps Script Web App</label>
+      <input class="form-control" id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:14px">
+      <p class="form-hint">วาง URL ที่ได้จากการกด Deploy เว็บแอปใน Google Sheets (ข้อมูลจะซิงค์อัตโนมัติทุกเครื่อง)</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="sheetsIntervalSelect">ความถี่ดึงข้อมูลอัตโนมัติ</label>
+      <select class="form-control" id="sheetsIntervalSelect" style="font-size:14px">
+        <option value="5">ทุก 5 วินาที (เร็วสุด)</option>
+        <option value="8" selected>ทุก 8 วินาที (แนะนำ)</option>
+        <option value="15">ทุก 15 วินาที</option>
+        <option value="30">ทุก 30 วินาที</option>
+        <option value="0">ซิงค์เฉพาะตอนแก้ไขหรือกดปุ่ม</option>
+      </select>
+    </div>
+
+    <div class="settings-tools-row">
+      <a class="btn" id="openSheetLinkBtn" href="https://docs.google.com/spreadsheets/d/1VBo0xkQ6JpujgMuxFLgpMObRoJFXYireD6J1qfJio_o/edit" target="_blank" rel="noopener" style="text-decoration:none">เปิด Google Sheets</a>
+      <button class="btn" id="pullSheetsBtn" type="button">ดึงข้อมูลล่าสุด</button>
+      <button class="btn" id="pushAllSheetsBtn" type="button">ส่งข้อมูลทั้งหมดขึ้นชีต</button>
+      <button class="btn" id="copyScriptBtn" type="button">คัดลอกโค้ด Apps Script</button>
+      <button class="btn" id="copyShareLinkBtn" type="button">คัดลอกลิงก์แชร์ทีม</button>
+    </div>
+
+    <details class="setup-steps-box">
+      <summary>วิธีตั้งค่า Google Sheets ครั้งแรก (ทำครั้งเดียว ~3 นาที)</summary>
+      <ol>
+        <li>สร้างไฟล์ <strong>Google Sheets</strong> ใหม่ 1 ไฟล์</li>
+        <li>เปิดเมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
+        <li>กดปุ่ม <strong>"คัดลอกโค้ด Apps Script"</strong> ด้านบน แล้ววางแทนที่โค้ดเดิมทั้งหมด จากนั้นกดบันทึก</li>
+        <li>กด <strong>ทำให้ใช้งานได้ (Deploy) → รายการใหม่ → เว็บแอป</strong> ตั้งค่าผู้เข้าถึงเป็น <strong>"ทุกคน (Anyone)"</strong> แล้วกดยืนยันสิทธิ์</li>
+        <li>คัดลอกลิงก์ที่ลงท้ายด้วย <code>/exec</code> มาวางในช่องด้านบน แล้วกด <strong>บันทึกและเชื่อมต่อ</strong></li>
+        <li>ครั้งแรกที่ชีตยังว่าง ให้กด <strong>"ส่งข้อมูลทั้งหมดขึ้นชีต"</strong> 1 ครั้งเพื่อสร้างตารางและชีตสรุปอัตโนมัติ</li>
+      </ol>
+    </details>
+
+    <div class="modal-actions">
+      <button class="btn" id="disconnectSheetsBtn" type="button" style="margin-right:auto;display:none">ยกเลิกเชื่อมต่อ</button>
+      <button class="btn" id="closeSheetsModalBtn" type="button">ปิด</button>
+      <button class="btn btn-primary" id="saveSheetsBtn" type="button">บันทึกและเชื่อมต่อ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'tara_linen_weights_v1';
+const SHEETS_CFG_KEY = 'tara_linen_sheets_cfg_v1';
+const SHEETS_QUEUE_KEY = 'tara_linen_sync_queue_v1';
+const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzT0wBgDx4Qz15vGnO5C40nHBde7qMUTYUWIzr_AgeHXHc_nhiS32uQJPiXSAzDClFNng/exec';
+const INITIAL_DATA = [{"sheet": "B2AS", "display": "B2AS", "items": [{"id": "B2AS_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_2", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_3", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_8", "cat": "HK", "name": "เสื้อคลุม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_9", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_11", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_12", "cat": "HK", "name": "ปลอกโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_13", "cat": "HK", "name": "ผ้าม่านทึบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_14", "cat": "HK", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2AS_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "B2TT", "display": "B2TT", "items": [{"id": "B2TT_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_7", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_8", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_12", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_13", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_14", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_15", "cat": "HK", "name": "ม๊อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "B2TT_HK_16", "cat": "HK", "name": "ผ้าคลุมเตียง/Bed Protection", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "นำชัย", "display": "นำชัย", "items": [{"id": "นำชัย_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_13", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_16", "cat": "HK", "name": "ม๊อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_17", "cat": "HK", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_18", "cat": "HK", "name": "ท็อปเปอร์ (3 ฟุต / 6 ฟุต)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_19", "cat": "HK", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_20", "cat": "HK", "name": "ผ้าสระสีแดง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_21", "cat": "HK", "name": "ผ้าเช็ดอุปกรณ์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_22", "cat": "HK", "name": "ผ้ารองถาด", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_23", "cat": "HK", "name": "ผ้าคลุมโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "นำชัย_HK_24", "cat": "HK", "name": "ผ้าม่านบาง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "ฮิลตัน", "display": "ฮิลตัน", "items": [{"id": "ฮิลตัน_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน (Bed sheet)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_2", "cat": "HK", "name": "ดูเวย์ (Duvet cover)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_3", "cat": "HK", "name": "ผ้าเช็ดตัว (Bath towel)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_4", "cat": "HK", "name": "ผ้าเช็ดมือ (Hand towel)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_5", "cat": "HK", "name": "ผ้าเช็ดหน้า (Face towel)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_6", "cat": "HK", "name": "ผ้าเช็ดเท้า (Bath mat white)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_7", "cat": "HK", "name": "ผ้าสระน้ำ (Pool towel)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_8", "cat": "HK", "name": "ผ้ารองกันเปื้อน (Bed pad)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_9", "cat": "HK", "name": "ไส้นวม (Duvet inner)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_10", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ (Bath robe)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_11", "cat": "HK", "name": "ปลอกหมอน (Pillow cover)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์ (Slippers)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_13", "cat": "HK", "name": "ตัวหมอน (Pillow body)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_14", "cat": "HK", "name": "ผ้าขี้ริ้ว (Rag)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_15", "cat": "HK", "name": "ท็อปเปอร์ (Topper)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_16", "cat": "HK", "name": "ผ้าห่ม (Blanket)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_17", "cat": "HK", "name": "ม๊อบดันฝุ่น (Mop)", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_18", "cat": "HK", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_19", "cat": "HK", "name": "ปลอกเบาะโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_20", "cat": "HK", "name": "ปลอกหมอนข้างโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮิลตัน_HK_21", "cat": "HK", "name": "ปลอกกันกระแทกเตียงเด็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "ฮอลิเดย์", "display": "ฮอลิเดย์", "items": [{"id": "ฮอลิเดย์_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_12", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_HK_13", "cat": "HK", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_14", "cat": "FB", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_15", "cat": "FB", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_16", "cat": "FB", "name": "ปลอกเบาะโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_17", "cat": "FB", "name": "ผ้าคาดโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_18", "cat": "FB", "name": "ปลอกเก้าอี้", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_19", "cat": "FB", "name": "สเกริ์ตยาว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_20", "cat": "FB", "name": "ผ้าคลุมถาด", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ฮอลิเดย์_FB_21", "cat": "FB", "name": "ผ้าเย็น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "เจที เทน", "display": "เจที เทน (JT Ten)", "items": [{"id": "เจที เทน_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_13", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_16", "cat": "HK", "name": "ม๊อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_17", "cat": "HK", "name": "ชุดที่นอนเด็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_18", "cat": "HK", "name": "ผ้าเช็ดตัว-สุนัข", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_19", "cat": "HK", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_HK_20", "cat": "HK", "name": "ถุงไดร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_21", "cat": "FB", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_22", "cat": "FB", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_23", "cat": "FB", "name": "สเกริตโต๊ะมีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_24", "cat": "FB", "name": "สเกริตโต๊ะไม่มีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_25", "cat": "FB", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_26", "cat": "FB", "name": "ผ้าม่านทึบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_27", "cat": "FB", "name": "ผ้าม่านโปร่ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_28", "cat": "FB", "name": "ผ้ารองจาน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_29", "cat": "FB", "name": "ผ้ารองแก้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_30", "cat": "FB", "name": "ผ้าคาดโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_31", "cat": "FB", "name": "ผ้าเช็ดอุปกรณ์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_32", "cat": "FB", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_33", "cat": "FB", "name": "ผ้าฟิตเนส", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_34", "cat": "FB", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_35", "cat": "FB", "name": "ผ้าคลุมโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_36", "cat": "FB", "name": "ใบร่ม Outdoor", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "เจที เทน_FB_37", "cat": "FB", "name": "ผ้าเช็ดตัว-สุนัข", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "แมริออท", "display": "แมริออท", "items": [{"id": "แมริออท_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_13", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_16", "cat": "HK", "name": "ม๊อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_17", "cat": "HK", "name": "พรมเช็ดเท้าขนแกะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_18", "cat": "HK", "name": "ผ้าม่านห้องน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_19", "cat": "HK", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_HK_20", "cat": "HK", "name": "ท็อปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_21", "cat": "FB", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_22", "cat": "FB", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_23", "cat": "FB", "name": "สเกริตโต๊ะมีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_24", "cat": "FB", "name": "สเกริตโต๊ะไม่มีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_25", "cat": "FB", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_26", "cat": "FB", "name": "ผ้าม่านทึบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_27", "cat": "FB", "name": "ผ้าม่านโปร่ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_28", "cat": "FB", "name": "ผ้ารองจาน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_29", "cat": "FB", "name": "ผ้ารองแก้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_30", "cat": "FB", "name": "ผ้าคาดโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_31", "cat": "FB", "name": "ผ้าเช็ดอุปกรณ์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_32", "cat": "FB", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_33", "cat": "FB", "name": "ผ้าแน๊บกิ้นลงแป้ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_34", "cat": "FB", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_35", "cat": "FB", "name": "ผ้าคลุมไหล่", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_36", "cat": "FB", "name": "ผ้าคลุมโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_37", "cat": "FB", "name": "ผ้าเย็น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แมริออท_FB_38", "cat": "FB", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "โรงแรมยู", "display": "โรงแรมยู (U Hotel)", "items": [{"id": "โรงแรมยู_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_12", "cat": "HK", "name": "ร่ม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_13", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_16", "cat": "HK", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_17", "cat": "HK", "name": "ปลอกเบาะโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_18", "cat": "HK", "name": "ชุดที่นอนเด็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_HK_19", "cat": "HK", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_20", "cat": "FB", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_21", "cat": "FB", "name": "ผ้าแน็ปกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_22", "cat": "FB", "name": "ปลอกเบาะโซฟา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_23", "cat": "FB", "name": "ผ้าม่าน Cabana", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_24", "cat": "FB", "name": "ผ้าคาดโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_25", "cat": "FB", "name": "ปลอกเก้าอี้", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_26", "cat": "FB", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_27", "cat": "FB", "name": "ปลอกหมอนอิง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมยู_FB_28", "cat": "FB", "name": "ผ้าม่านทำซุ้ม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "โรงแรมเอเชีย", "display": "โรงแรมเอเชีย", "items": [{"id": "โรงแรมเอเชีย_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_13", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_16", "cat": "HK", "name": "ม๊อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_HK_17", "cat": "HK", "name": "ผ้าห่ม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_18", "cat": "FB", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_19", "cat": "FB", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_20", "cat": "FB", "name": "สเกริตโต๊ะมีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_21", "cat": "FB", "name": "สเกริตโต๊ะไม่มีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_22", "cat": "FB", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_23", "cat": "FB", "name": "ผ้าม่านทึบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "โรงแรมเอเชีย_FB_24", "cat": "FB", "name": "ผ้าม่านโปร่ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "แอนดาส", "display": "แอนดาส (Andaz)", "items": [{"id": "แอนดาส_HK_1", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_2", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_3", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_4", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_5", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_6", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_7", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_8", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_9", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_10", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_11", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_12", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_13", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_14", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_15", "cat": "HK", "name": "ม็อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_16", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_17", "cat": "HK", "name": "ชุดกิโมโน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_18", "cat": "HK", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_19", "cat": "HK", "name": "ผ้ารองแก้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_20", "cat": "HK", "name": "ผ้าปูที่นอน Hollywood", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_21", "cat": "HK", "name": "ดูเวย์ Hollywood", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_22", "cat": "HK", "name": "ผ้าฟิตเนส", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_23", "cat": "HK", "name": "ปลอกเบาะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_24", "cat": "HK", "name": "สเกริตโต๊ะไม่มีจีบ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_25", "cat": "HK", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "แอนดาส_HK_26", "cat": "HK", "name": "ผ้าคลุมโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "KTK Royal", "display": "KTK Royal", "items": [{"id": "KTK Royal_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_4", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_5", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_6", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_7", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_8", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_9", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_10", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_12", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_13", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_14", "cat": "HK", "name": "ผ้าม่านโปร่ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_15", "cat": "HK", "name": "โบว์เก้าอี้", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_16", "cat": "HK", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_17", "cat": "HK", "name": "ปลอกเก้าอี้", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_18", "cat": "HK", "name": "ผ้าคาดโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_19", "cat": "HK", "name": "ผ้าแนปกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_20", "cat": "HK", "name": "ปลอกรองหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_21", "cat": "HK", "name": "ผ้าคลุมของ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_22", "cat": "HK", "name": "ผ้าสเกริตยาว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_23", "cat": "HK", "name": "ผ้าสเกริตสั้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_24", "cat": "HK", "name": "ผ้าคลุมเวที", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_25", "cat": "HK", "name": "ผ้ามุ้ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_26", "cat": "HK", "name": "ชุดที่นอนเด็ก/เล็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_27", "cat": "HK", "name": "ปลอกหมอนอิงบาง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_28", "cat": "HK", "name": "ปลอกหมอนอิงหนา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_29", "cat": "HK", "name": "พรมเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_30", "cat": "HK", "name": "ผ้าห่ม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_31", "cat": "HK", "name": "ชุดเด็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_32", "cat": "HK", "name": "เสื้อเชิ้ตแขนยาว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_33", "cat": "HK", "name": "เสื้อเชิ้ตแขนสั้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_34", "cat": "HK", "name": "กางเกงขายาว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_35", "cat": "HK", "name": "กางเกงขาสั้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_36", "cat": "HK", "name": "เสื้อโปโล", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Royal_HK_37", "cat": "HK", "name": "เสื้อกุ๊ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "KTK Regent", "display": "KTK Regent", "items": [{"id": "KTK Regent_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_2", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_3", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_5", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_6", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_7", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_8", "cat": "HK", "name": "ผ้าสระน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_9", "cat": "HK", "name": "ผ้ารองกันเปื้อน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_10", "cat": "HK", "name": "ไส้นวม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_11", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_12", "cat": "HK", "name": "รองเท้าสลิปเปอร์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_13", "cat": "HK", "name": "ผ้าคาดเตียง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_14", "cat": "HK", "name": "ตัวหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_15", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_16", "cat": "HK", "name": "ม็อบดันฝุ่น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_17", "cat": "HK", "name": "ปลอกรองหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_18", "cat": "HK", "name": "ผ้าห่ม", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_19", "cat": "HK", "name": "สเกร็ตยาว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_20", "cat": "HK", "name": "สเกร็ตสั้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_21", "cat": "HK", "name": "ผ้าม่านโปร่ง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_22", "cat": "HK", "name": "ปลอกหมอนอิงหนา", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_23", "cat": "HK", "name": "ปลอกหมอนอิงบาง", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_24", "cat": "HK", "name": "ผ้าม่าน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_25", "cat": "HK", "name": "โบว์เก้าอี้", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_26", "cat": "HK", "name": "ผ้าคลุมของ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_27", "cat": "HK", "name": "ผ้าปูโต๊ะ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_28", "cat": "HK", "name": "พรมเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "KTK Regent_HK_29", "cat": "HK", "name": "ชุดเด็ก", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}, {"sheet": "ยูเขาชีจรรย์", "display": "ยูเขาชีจรรย์ (UK)", "items": [{"id": "ยูเขาชีจรรย์_HK_1", "cat": "HK", "name": "ผ้าปูที่นอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_2", "cat": "HK", "name": "ดูเวย์", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_3", "cat": "HK", "name": "ปลอกหมอน", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_4", "cat": "HK", "name": "ผ้าเช็ดตัว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_5", "cat": "HK", "name": "ผ้าเช็ดเท้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_6", "cat": "HK", "name": "ผ้าเช็ดมือ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_7", "cat": "HK", "name": "ผ้าเช็ดหน้า", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_8", "cat": "HK", "name": "เสื้อคลุมอาบน้ำ", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_HK_9", "cat": "HK", "name": "ผ้าขี้ริ้ว", "small": "", "large": "", "normal": "", "qty": "", "note": ""}, {"id": "ยูเขาชีจรรย์_FB_10", "cat": "FB", "name": "ผ้าแน๊บกิ้น", "small": "", "large": "", "normal": "", "qty": "", "note": ""}]}];
+const APPS_SCRIPT_CODE = "/**\n * บริษัท ธาราเซอร์วิส จำกัด — ระบบฐานข้อมูลน้ำหนักผ้าแบบเรียลไทม์ (Google Sheets)\n * --------------------------------------------------------------------------\n * วิธีติดตั้ง (ทำครั้งเดียว):\n * 1. เปิด Google Sheets ที่ต้องการใช้เป็นฐานข้อมูล\n * 2. เมนู ส่วนขยาย (Extensions) -> Apps Script\n * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดไฟล์นี้ลงไป กดบันทึก (Ctrl+S)\n * 4. กด \"ทำให้ใช้งานได้\" (Deploy) -> \"การทำให้ใช้งานได้รายการใหม่\" (New deployment)\n *    - ประเภท: เว็บแอป (Web app)\n *    - ดำเนินการในชื่อ: ฉัน (Me)\n *    - ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน (Anyone)\n * 5. กด \"ทำให้ใช้งานได้\" (Deploy) และอนุญาตสิทธิ์ -> คัดลอก URL เว็บแอปไปวางในหน้าตั้งค่าของเว็บ\n */\n\nconst DB_SHEET_NAME = 'ฐานข้อมูลน้ำหนักผ้า';\nconst SUMMARY_SHEET_NAME = 'สรุปน้ำหนักเรียลไทม์';\nconst DEFAULT_SPREADSHEET_TITLE = 'ฐานข้อมูลน้ำหนักผ้า_ธาราเซอร์วิส';\nconst TZ = 'Asia/Bangkok';\n\nfunction getSpreadsheet_() {\n  let ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (ss) return ss;\n  const props = PropertiesService.getScriptProperties();\n  const savedId = props.getProperty('SPREADSHEET_ID');\n  if (savedId) {\n    try {\n      return SpreadsheetApp.openById(savedId);\n    } catch (e) {}\n  }\n  ss = SpreadsheetApp.create(DEFAULT_SPREADSHEET_TITLE);\n  props.setProperty('SPREADSHEET_ID', ss.getId());\n  return ss;\n}\n\nconst DB_HEADERS = [\n  'รหัสรายการ',\n  'ชีตโรงแรม',\n  'ชื่อโรงแรม',\n  'หมวด',\n  'รายการผ้า',\n  'ไซส์เล็ก (กก.)',\n  'ไซส์ใหญ่ (กก.)',\n  'ธรรมดา (กก.)',\n  'จำนวน (ผืน)',\n  'หมายเหตุ',\n  'สถานะ',\n  'อัปเดตล่าสุด'\n];\n\nfunction nowThai_() {\n  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');\n}\n\nfunction isRecorded_(small, large, normal) {\n  return String(small || '').trim() !== '' ||\n         String(large || '').trim() !== '' ||\n         String(normal || '').trim() !== '';\n}\n\nfunction getOrCreateDbSheet_() {\n  const ss = getSpreadsheet_();\n  let sh = ss.getSheetByName(DB_SHEET_NAME);\n  if (!sh) {\n    sh = ss.insertSheet(DB_SHEET_NAME, 0);\n    sh.getRange(1, 1, 1, DB_HEADERS.length).setValues([DB_HEADERS]);\n    styleDbHeader_(sh);\n    // Remove default empty \"Sheet1\" / \"แผ่นงาน1\" if present\n    const allSheets = ss.getSheets();\n    if (allSheets.length > 1) {\n      allSheets.forEach(function(s) {\n        const n = s.getName();\n        if ((n === 'Sheet1' || n === 'แผ่นงาน1') && s.getLastRow() === 0) {\n          try { ss.deleteSheet(s); } catch (e) {}\n        }\n      });\n    }\n  } else if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, DB_HEADERS.length).setValues([DB_HEADERS]);\n    styleDbHeader_(sh);\n  }\n  return sh;\n}\n\nfunction styleDbHeader_(sh) {\n  const headerRange = sh.getRange(1, 1, 1, DB_HEADERS.length);\n  headerRange\n    .setBackground('#1F4E79')\n    .setFontColor('#FFFFFF')\n    .setFontWeight('bold')\n    .setHorizontalAlignment('center')\n    .setVerticalAlignment('middle');\n  sh.setRowHeight(1, 30);\n  sh.setFrozenRows(1);\n\n  const widths = [160, 140, 200, 65, 220, 105, 105, 105, 95, 200, 105, 150];\n  widths.forEach(function(w, idx) {\n    sh.setColumnWidth(idx + 1, w);\n  });\n\n  if (!sh.getFilter()) {\n    sh.getRange(1, 1, Math.max(sh.getLastRow(), 2), DB_HEADERS.length).createFilter();\n  }\n}\n\nfunction rebuildSummarySheet_(hotels) {\n  const ss = getSpreadsheet_();\n  let sh = ss.getSheetByName(SUMMARY_SHEET_NAME);\n  if (!sh) {\n    sh = ss.insertSheet(SUMMARY_SHEET_NAME, 0);\n  }\n  sh.clear();\n\n  sh.getRange('A1:G1').merge()\n    .setValue('บริษัท ธาราเซอร์วิส จำกัด — สรุปความคืบหน้าน้ำหนักผ้า (เรียลไทม์)')\n    .setFontSize(14).setFontWeight('bold').setHorizontalAlignment('center')\n    .setBackground('#1F4E79').setFontColor('#FFFFFF');\n  sh.setRowHeight(1, 34);\n\n  sh.getRange('A2:G2').merge()\n    .setValue('อัปเดตโครงสร้างล่าสุด: ' + nowThai_() + '  (ตัวเลขในตารางคำนวณอัตโนมัติจากชีต \"' + DB_SHEET_NAME + '\")')\n    .setFontSize(10).setFontColor('#4B5563').setHorizontalAlignment('center')\n    .setBackground('#EEF3F9');\n  sh.setRowHeight(2, 22);\n\n  const headers = ['ที่', 'โรงแรม', 'รายการทั้งหมด', 'บันทึกแล้ว', 'คงเหลือ', 'ความคืบหน้า', 'สถานะ'];\n  sh.getRange(3, 1, 1, 7).setValues([headers])\n    .setBackground('#DCE4EE').setFontWeight('bold').setHorizontalAlignment('center');\n  sh.setRowHeight(3, 28);\n\n  const dbRef = \"'\" + DB_SHEET_NAME + \"'\";\n  const rows = [];\n  hotels.forEach(function(h, idx) {\n    const r = idx + 4;\n    const sheetEsc = String(h.sheet || '').replace(/\"/g, '\"\"');\n    rows.push([\n      idx + 1,\n      h.display || h.sheet,\n      '=COUNTIF(' + dbRef + '!$B$2:$B,\"' + sheetEsc + '\")',\n      '=COUNTIFS(' + dbRef + '!$B$2:$B,\"' + sheetEsc + '\",' + dbRef + '!$K$2:$K,\"บันทึกแล้ว\")',\n      '=C' + r + '-D' + r,\n      '=IF(C' + r + '=0,0,D' + r + '/C' + r + ')',\n      '=IF(D' + r + '=0,\"ยังไม่เริ่ม\",IF(D' + r + '=C' + r + ',\"ครบแล้ว\",\"กำลังบันทึก\"))'\n    ]);\n  });\n\n  if (rows.length > 0) {\n    sh.getRange(4, 1, rows.length, 7).setValues(rows);\n    sh.getRange(4, 6, rows.length, 1).setNumberFormat('0%');\n    sh.getRange(4, 1, rows.length, 1).setHorizontalAlignment('center');\n    sh.getRange(4, 3, rows.length, 5).setHorizontalAlignment('center');\n  }\n\n  const totalRow = rows.length + 4;\n  sh.getRange(totalRow, 1, 1, 7).setValues([[\n    '',\n    'รวมทั้งหมด (' + hotels.length + ' โรงแรม)',\n    '=SUM(C4:C' + (totalRow - 1) + ')',\n    '=SUM(D4:D' + (totalRow - 1) + ')',\n    '=SUM(E4:E' + (totalRow - 1) + ')',\n    '=IF(C' + totalRow + '=0,0,D' + totalRow + '/C' + totalRow + ')',\n    ''\n  ]])\n    .setFontWeight('bold')\n    .setBackground('#F0F2F5');\n  sh.getRange(totalRow, 6).setNumberFormat('0%');\n  sh.getRange(totalRow, 3, 1, 4).setHorizontalAlignment('center');\n\n  sh.getRange(3, 1, rows.length + 2, 7).setBorder(true, true, true, true, true, true, '#CBD2DC', SpreadsheetApp.BorderStyle.SOLID);\n  sh.setFrozenRows(3);\n\n  const widths = [50, 230, 115, 105, 100, 110, 115];\n  widths.forEach(function(w, i) { sh.setColumnWidth(i + 1, w); });\n}\n\nfunction readAllHotels_() {\n  const sh = getOrCreateDbSheet_();\n  const lastRow = sh.getLastRow();\n  if (lastRow <= 1) {\n    return { hotels: [], updatedAt: '' };\n  }\n\n  const values = sh.getRange(2, 1, lastRow - 1, DB_HEADERS.length).getDisplayValues();\n  const hotelMap = {};\n  const hotelOrder = [];\n  let latestUpdate = '';\n\n  for (let i = 0; i < values.length; i++) {\n    const row = values[i];\n    const id = String(row[0] || '').trim();\n    const sheet = String(row[1] || '').trim();\n    const display = String(row[2] || '').trim() || sheet;\n    const cat = String(row[3] || 'HK').trim() || 'HK';\n    const name = String(row[4] || '').trim();\n    if (!sheet || !name) continue;\n\n    if (!hotelMap[sheet]) {\n      hotelMap[sheet] = { sheet: sheet, display: display, items: [] };\n      hotelOrder.push(sheet);\n    }\n\n    const updated = String(row[11] || '').trim();\n    if (updated > latestUpdate) latestUpdate = updated;\n\n    hotelMap[sheet].items.push({\n      id: id || (sheet + '_' + cat + '_' + (hotelMap[sheet].items.length + 1)),\n      cat: cat,\n      name: name,\n      small: String(row[5] || '').trim(),\n      large: String(row[6] || '').trim(),\n      normal: String(row[7] || '').trim(),\n      qty: String(row[8] || '').trim(),\n      note: String(row[9] || '').trim()\n    });\n  }\n\n  const hotels = hotelOrder.map(function(k) { return hotelMap[k]; });\n  return { hotels: hotels, updatedAt: latestUpdate };\n}\n\nfunction jsonOut_(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction doGet(e) {\n  try {\n    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getAll';\n    const ss = getSpreadsheet_();\n    if (action === 'ping') {\n      const sh = getOrCreateDbSheet_();\n      return jsonOut_({\n        ok: true,\n        sheetName: DB_SHEET_NAME,\n        sheetUrl: ss.getUrl(),\n        rowCount: Math.max(0, sh.getLastRow() - 1),\n        serverTime: nowThai_()\n      });\n    }\n    const data = readAllHotels_();\n    return jsonOut_({\n      ok: true,\n      sheetUrl: ss.getUrl(),\n      hotels: data.hotels,\n      updatedAt: data.updatedAt,\n      serverTime: nowThai_()\n    });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    if (!lock.tryLock(15000)) {\n      return jsonOut_({ ok: false, error: 'ระบบกำลังบันทึกข้อมูลจากเครื่องอื่น กรุณาลองใหม่อีกครั้ง' });\n    }\n\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    const payload = JSON.parse(raw);\n    const action = payload.action || '';\n    const sh = getOrCreateDbSheet_();\n    const ts = nowThai_();\n\n    if (action === 'upsertItem') {\n      const item = payload.item || {};\n      const sheetName = String(payload.hotelSheet || '').trim();\n      const display = String(payload.hotelDisplay || sheetName).trim();\n      const id = String(item.id || '').trim();\n      if (!id || !sheetName || !item.name) {\n        return jsonOut_({ ok: false, error: 'ข้อมูลรายการผ้าไม่ครบถ้วน' });\n      }\n\n      const status = isRecorded_(item.small, item.large, item.normal) ? 'บันทึกแล้ว' : 'ยังไม่บันทึก';\n      const rowData = [\n        id,\n        sheetName,\n        display,\n        item.cat || 'HK',\n        item.name || '',\n        item.small || '',\n        item.large || '',\n        item.normal || '',\n        item.qty || '',\n        item.note || '',\n        status,\n        ts\n      ];\n\n      const lastRow = sh.getLastRow();\n      let foundRow = -1;\n      if (lastRow > 1) {\n        const ids = sh.getRange(2, 1, lastRow - 1, 1).getDisplayValues();\n        for (let i = 0; i < ids.length; i++) {\n          if (String(ids[i][0]).trim() === id) {\n            foundRow = i + 2;\n            break;\n          }\n        }\n      }\n\n      if (foundRow > 0) {\n        sh.getRange(foundRow, 1, 1, DB_HEADERS.length).setValues([rowData]);\n      } else {\n        sh.appendRow(rowData);\n      }\n\n      return jsonOut_({ ok: true, action: 'upsertItem', id: id, updatedAt: ts });\n    }\n\n    if (action === 'deleteItem') {\n      const id = String(payload.itemId || '').trim();\n      if (!id) return jsonOut_({ ok: false, error: 'ไม่พบรหัสรายการที่ต้องการลบ' });\n\n      const lastRow = sh.getLastRow();\n      if (lastRow > 1) {\n        const ids = sh.getRange(2, 1, lastRow - 1, 1).getDisplayValues();\n        for (let i = ids.length - 1; i >= 0; i--) {\n          if (String(ids[i][0]).trim() === id) {\n            sh.deleteRow(i + 2);\n            break;\n          }\n        }\n      }\n      return jsonOut_({ ok: true, action: 'deleteItem', id: id, updatedAt: ts });\n    }\n\n    if (action === 'syncAll') {\n      const hotels = Array.isArray(payload.hotels) ? payload.hotels : [];\n      const rows = [];\n      hotels.forEach(function(h) {\n        (h.items || []).forEach(function(it) {\n          const status = isRecorded_(it.small, it.large, it.normal) ? 'บันทึกแล้ว' : 'ยังไม่บันทึก';\n          rows.push([\n            it.id || (h.sheet + '_' + (it.cat || 'HK') + '_' + rows.length),\n            h.sheet || '',\n            h.display || h.sheet || '',\n            it.cat || 'HK',\n            it.name || '',\n            it.small || '',\n            it.large || '',\n            it.normal || '',\n            it.qty || '',\n            it.note || '',\n            status,\n            ts\n          ]);\n        });\n      });\n\n      const lastRow = sh.getLastRow();\n      if (lastRow > 1) {\n        sh.getRange(2, 1, lastRow - 1, DB_HEADERS.length).clearContent();\n      }\n      if (rows.length > 0) {\n        sh.getRange(2, 1, rows.length, DB_HEADERS.length).setValues(rows);\n      }\n      styleDbHeader_(sh);\n      rebuildSummarySheet_(hotels);\n\n      return jsonOut_({\n        ok: true,\n        action: 'syncAll',\n        count: rows.length,\n        hotels: hotels.length,\n        updatedAt: ts\n      });\n    }\n\n    return jsonOut_({ ok: false, error: 'ไม่รองรับคำสั่ง: ' + action });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n";
+
+let state = {
+  hotels: [],
+  navMode: 'hotel',          // 'hotel' | 'linen'
+  activeView: 'dashboard',   // 'dashboard' | hotel.sheet | linenGroupName
+  statusFilter: 'all',       // 'all' | 'pending' | 'done'
+  catFilter: 'all',          // 'all' | 'HK' | 'FB'
+  searchQuery: '',
+  sidebarQuery: '',
+};
+
+function isItemRecorded(item) {
+  return String(item.small || '').trim() !== '' ||
+         String(item.large || '').trim() !== '' ||
+         String(item.normal || '').trim() !== '';
+}
+
+function normalizeLinenGroup(rawName) {
+  let s = String(rawName || '').trim();
+  // Remove parenthetical English / size notes for grouping (keeps original name intact in data!)
+  s = s.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  // Unify common Thai spelling variations across hotels
+  if (s === 'ผ้าแน็ปกิ้น' || s === 'ผ้าแนปกิ้น') s = 'ผ้าแน๊บกิ้น';
+  if (s === 'ม็อบดันฝุ่น') s = 'ม๊อบดันฝุ่น';
+  if (s === 'เสื้อคลุม') s = 'เสื้อคลุมอาบน้ำ';
+  return s || rawName;
+}
+
+function getAllLinenGroups() {
+  const map = new Map();
+  for (const h of state.hotels) {
+    for (const it of h.items) {
+      const grp = normalizeLinenGroup(it.name);
+      if (!map.has(grp)) map.set(grp, []);
+      map.get(grp).push({ hotel: h, item: it });
+    }
+  }
+  const list = [];
+  for (const [name, entries] of map.entries()) {
+    let done = 0;
+    for (const e of entries) if (isItemRecorded(e.item)) done++;
+    const total = entries.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    list.push({ name, entries, done, total, pct });
+  }
+  // Sort by most hotels having this linen type first, then Thai alphabetical
+  list.sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name, 'th'));
+  return list;
+}
+
+function computeGroupAverages(entries) {
+  const smalls = [], larges = [], normals = [], all = [];
+  const pushNum = (arr, v) => {
+    const n = parseFloat(String(v || '').trim());
+    if (!isNaN(n) && isFinite(n) && n > 0) {
+      arr.push(n);
+      all.push(n);
+    }
+  };
+  for (const e of entries) {
+    pushNum(smalls, e.item.small);
+    pushNum(larges, e.item.large);
+    pushNum(normals, e.item.normal);
+  }
+  const avg = (arr) => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(3) : '—';
+  return {
+    small: avg(smalls), smallN: smalls.length,
+    large: avg(larges), largeN: larges.length,
+    normal: avg(normals), normalN: normals.length,
+    overall: avg(all), overallN: all.length,
+  };
+}
+
+function getHotelStats(hotel) {
+  let hkTotal = 0, hkDone = 0, fbTotal = 0, fbDone = 0;
+  for (const it of hotel.items) {
+    const done = isItemRecorded(it);
+    if (it.cat === 'FB') { fbTotal++; if (done) fbDone++; }
+    else { hkTotal++; if (done) hkDone++; }
+  }
+  const total = hkTotal + fbTotal;
+  const done = hkDone + fbDone;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  return { hkTotal, hkDone, fbTotal, fbDone, total, done, pct };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        state.hotels = parsed;
+        // Merge any newly added default hotels (e.g. ยูเขาชีจรรย์) without overwriting existing weights
+        let added = false;
+        for (const initH of INITIAL_DATA) {
+          if (!state.hotels.some(h => h.sheet === initH.sheet)) {
+            state.hotels.push(JSON.parse(JSON.stringify(initH)));
+            added = true;
+          }
+        }
+        if (added) persistState();
+        return;
+      }
+    }
+  } catch (e) {}
+  state.hotels = JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+let toastTimer = null;
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.hotels));
+    const hint = document.getElementById('saveHint');
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    hint.textContent = `บันทึกแล้ว ${hh}:${mm}`;
+  } catch (e) {}
+}
+
+let lastDeleted = null;
+let pendingDelete = null;
+
+function showToast(msg, withUndo = false) {
+  const el = document.getElementById('toast');
+  if (withUndo) {
+    el.classList.add('interactive');
+    el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="toast-undo" id="undoDelBtn">เลิกทำ</button>`;
+    const undoBtn = document.getElementById('undoDelBtn');
+    if (undoBtn) {
+      undoBtn.addEventListener('click', () => {
+        if (!lastDeleted) return;
+        const { hotelSheet, item, index } = lastDeleted;
+        const h = state.hotels.find(x => x.sheet === hotelSheet);
+        if (h) {
+          h.items.splice(Math.min(index, h.items.length), 0, item);
+          lastDeleted = null;
+          persistState();
+          queueCloudUpsert(h, item, true);
+          renderAll();
+          showToast(`กู้คืน "${item.name}" แล้ว`);
+        }
+      });
+    }
+  } else {
+    el.classList.remove('interactive');
+    el.textContent = msg;
+  }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    el.classList.remove('interactive');
+  }, withUndo ? 5000 : 2600);
+}
+
+function requestDeleteItem(hotelSheet, itemId) {
+  const h = state.hotels.find(x => x.sheet === hotelSheet);
+  if (!h) return;
+  const it = h.items.find(x => x.id === itemId);
+  if (!it) return;
+  pendingDelete = { hotelSheet, itemId };
+  document.getElementById('delModalDesc').innerHTML =
+    `ต้องการลบรายการ <strong>${escapeHtml(it.name)}</strong> (${escapeHtml(it.cat)}) ออกจาก <strong>${escapeHtml(h.display)}</strong> ใช่หรือไม่?`;
+  document.getElementById('delModal').classList.add('open');
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function setSidebarOpen(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+}
+
+function renderSidebar() {
+  let allTotal = 0, allDone = 0;
+  for (const h of state.hotels) {
+    const st = getHotelStats(h);
+    allTotal += st.total;
+    allDone += st.done;
+  }
+  const allPct = allTotal > 0 ? Math.round((allDone / allTotal) * 100) : 0;
+  document.getElementById('overallText').textContent = `${allDone} / ${allTotal} รายการ`;
+  const bar = document.getElementById('overallBar');
+  bar.style.width = `${allPct}%`;
+  bar.classList.toggle('complete', allTotal > 0 && allDone === allTotal);
+
+  document.getElementById('modeHotelBtn').classList.toggle('active', state.navMode === 'hotel');
+  document.getElementById('modeLinenBtn').classList.toggle('active', state.navMode === 'linen');
+  document.getElementById('sidebarSearchWrap').style.display = state.navMode === 'linen' ? 'block' : 'none';
+
+  const nav = document.getElementById('sidebarNav');
+  let html = '';
+
+  if (state.navMode === 'hotel') {
+    html += `
+      <button type="button" class="nav-item ${state.activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard">
+        <div class="nav-item-row">
+          <span class="nav-item-name">ภาพรวมทุกโรงแรม</span>
+          <span class="nav-count ${allDone === allTotal && allTotal > 0 ? 'done' : ''}">${allPct}%</span>
+        </div>
+      </button>
+      <div class="nav-section-label">รายชื่อโรงแรม (${state.hotels.length})</div>
+    `;
+
+    for (const h of state.hotels) {
+      const st = getHotelStats(h);
+      const active = state.activeView === h.sheet ? 'active' : '';
+      const countClass = st.done === st.total && st.total > 0 ? 'done' : (st.done > 0 ? 'partial' : '');
+      html += `
+        <button type="button" class="nav-item ${active}" data-view="${escapeHtml(h.sheet)}">
+          <div class="nav-item-row">
+            <span class="nav-item-name">${escapeHtml(h.display)}</span>
+            <span class="nav-count ${countClass}">${st.done}/${st.total}</span>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill ${st.done === st.total && st.total > 0 ? 'done' : ''}" style="width:${st.pct}%"></div>
+          </div>
+        </button>
+      `;
+    }
+  } else {
+    const groups = getAllLinenGroups();
+    const sq = state.sidebarQuery.trim().toLowerCase();
+    const shown = sq ? groups.filter(g => g.name.toLowerCase().includes(sq)) : groups;
+
+    html += `
+      <button type="button" class="nav-item ${state.activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard">
+        <div class="nav-item-row">
+          <span class="nav-item-name">ภาพรวมทุกชนิดผ้า</span>
+          <span class="nav-count">${groups.length} ชนิด</span>
+        </div>
+      </button>
+      <div class="nav-section-label">เลือกชนิดผ้า (${shown.length})</div>
+    `;
+
+    for (const g of shown) {
+      const active = state.activeView === g.name ? 'active' : '';
+      const countClass = g.done === g.total && g.total > 0 ? 'done' : (g.done > 0 ? 'partial' : '');
+      html += `
+        <button type="button" class="nav-item ${active}" data-view="${escapeHtml(g.name)}">
+          <div class="nav-item-row">
+            <span class="nav-item-name">${escapeHtml(g.name)}</span>
+            <span class="nav-count ${countClass}">${g.done}/${g.total}</span>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill ${g.done === g.total && g.total > 0 ? 'done' : ''}" style="width:${g.pct}%"></div>
+          </div>
+        </button>
+      `;
+    }
+  }
+
+  nav.innerHTML = html;
+  nav.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeView = btn.dataset.view;
+      state.statusFilter = 'all';
+      state.catFilter = 'all';
+      state.searchQuery = '';
+      setSidebarOpen(false);
+      renderAll();
+    });
+  });
+}
+
+// ==========================================================
+// DASHBOARD A: By Hotel
+// ==========================================================
+function renderHotelDashboard() {
+  let allTotal = 0, allDone = 0;
+  for (const h of state.hotels) {
+    const st = getHotelStats(h);
+    allTotal += st.total;
+    allDone += st.done;
+  }
+  const remaining = allTotal - allDone;
+
+  document.getElementById('pageTitle').textContent = 'ภาพรวมทุกโรงแรม';
+  document.getElementById('pageSubtitle').textContent = `ทั้งหมด ${state.hotels.length} โรงแรม (เฉพาะหมวด HK และ FB)`;
+  document.getElementById('addItemBtn').style.display = 'none';
+
+  let tableRowsHtml = '';
+  let mobileCardsHtml = '';
+
+  state.hotels.forEach((h, idx) => {
+    const st = getHotelStats(h);
+    const statusPill = st.done === 0
+      ? '<span class="pill pill-empty">ยังไม่เริ่ม</span>'
+      : (st.done === st.total
+          ? '<span class="pill pill-done">บันทึกครบแล้ว</span>'
+          : '<span class="pill pill-partial">กำลังบันทึก</span>');
+    const fbCell = st.fbTotal > 0 ? `${st.fbDone} / ${st.fbTotal}` : '—';
+    const fbMobile = st.fbTotal > 0 ? ` • FB ${st.fbDone}/${st.fbTotal}` : '';
+
+    tableRowsHtml += `
+      <tr class="clickable-row" data-hotel="${escapeHtml(h.sheet)}">
+        <td class="num">${idx + 1}</td>
+        <td><strong>${escapeHtml(h.display)}</strong></td>
+        <td class="num">${st.hkDone} / ${st.hkTotal}</td>
+        <td class="num">${fbCell}</td>
+        <td class="num"><strong>${st.done} / ${st.total}</strong> (${st.pct}%)</td>
+        <td class="center">${statusPill}</td>
+      </tr>
+    `;
+
+    mobileCardsHtml += `
+      <div class="m-hotel-card" data-hotel="${escapeHtml(h.sheet)}">
+        <div class="m-hotel-top">
+          <span class="m-hotel-name">${idx + 1}. ${escapeHtml(h.display)}</span>
+          ${statusPill}
+        </div>
+        <div class="m-hotel-meta">
+          <span>HK ${st.hkDone}/${st.hkTotal}${fbMobile}</span>
+          <strong>${st.done} / ${st.total} (${st.pct}%)</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${st.done === st.total && st.total > 0 ? 'complete' : ''}" style="width:${st.pct}%"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="kpi-bar">
+      <div class="kpi-cell"><div class="kpi-label">รายการผ้าทั้งหมด</div><div class="kpi-value">${allTotal}</div></div>
+      <div class="kpi-cell"><div class="kpi-label">บันทึกแล้ว</div><div class="kpi-value ok">${allDone}</div></div>
+      <div class="kpi-cell"><div class="kpi-label">ยังไม่บันทึก</div><div class="kpi-value pending">${remaining}</div></div>
+    </div>
+
+    <div class="table-panel desktop-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width:56px">ลำดับ</th>
+            <th>โรงแรม</th>
+            <th class="num" style="width:130px">หมวด HK</th>
+            <th class="num" style="width:130px">หมวด FB</th>
+            <th class="num" style="width:160px">ความคืบหน้า</th>
+            <th class="center" style="width:140px">สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="mobile-list">${mobileCardsHtml}</div>
+  `;
+
+  ws.querySelectorAll('[data-hotel]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.activeView = el.dataset.hotel;
+      state.statusFilter = 'all';
+      state.catFilter = 'all';
+      state.searchQuery = '';
+      renderAll();
+    });
+  });
+}
+
+// ==========================================================
+// DASHBOARD B: By Linen Type
+// ==========================================================
+function renderLinenDashboard() {
+  const groups = getAllLinenGroups();
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = groups.filter(g => {
+    if (state.statusFilter === 'done' && g.done < g.total) return false;
+    if (state.statusFilter === 'pending' && g.done === g.total) return false;
+    if (q && !g.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('pageTitle').textContent = 'ภาพรวมแยกตามชนิดผ้า';
+  document.getElementById('pageSubtitle').textContent = `เลือกชนิดผ้าเพื่อดูและกรอกน้ำหนักเรียงตามโรงแรม (${groups.length} ชนิดผ้า)`;
+  document.getElementById('addItemBtn').style.display = 'none';
+
+  let tableRowsHtml = '';
+  let mobileCardsHtml = '';
+
+  filtered.forEach((g, idx) => {
+    const avg = computeGroupAverages(g.entries);
+    const pill = g.done === 0
+      ? '<span class="pill pill-empty">ยังไม่เริ่ม</span>'
+      : (g.done === g.total
+          ? '<span class="pill pill-done">ครบทุกโรงแรม</span>'
+          : '<span class="pill pill-partial">กำลังบันทึก</span>');
+
+    tableRowsHtml += `
+      <tr class="clickable-row" data-linen="${escapeHtml(g.name)}">
+        <td class="num">${idx + 1}</td>
+        <td><strong>${escapeHtml(g.name)}</strong></td>
+        <td class="num"><strong>${g.done} / ${g.total}</strong> (${g.pct}%)</td>
+        <td class="num">${avg.overall !== '—' ? avg.overall + ' กก.' : '—'}</td>
+        <td class="center">${pill}</td>
+      </tr>
+    `;
+
+    mobileCardsHtml += `
+      <div class="m-hotel-card" data-linen="${escapeHtml(g.name)}">
+        <div class="m-hotel-top">
+          <span class="m-hotel-name">${escapeHtml(g.name)}</span>
+          ${pill}
+        </div>
+        <div class="m-hotel-meta">
+          <span>เฉลี่ย ${avg.overall !== '—' ? avg.overall + ' กก.' : '—'}</span>
+          <strong>บันทึกแล้ว ${g.done} / ${g.total} (${g.pct}%)</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${g.done === g.total && g.total > 0 ? 'complete' : ''}" style="width:${g.pct}%"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  if (!tableRowsHtml) {
+    tableRowsHtml = `<tr><td colspan="5"><div class="empty-state" style="border:none">ไม่พบชนิดผ้าที่ค้นหา</div></td></tr>`;
+    mobileCardsHtml = `<div class="empty-state">ไม่พบชนิดผ้าที่ค้นหา</div>`;
+  }
+
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="segmented" id="linenDashSeg">
+          <button type="button" class="seg-btn ${state.statusFilter === 'all' ? 'active' : ''}" data-st="all">ทั้งหมด (${groups.length})</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'pending' ? 'active' : ''}" data-st="pending">ยังไม่ครบ</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'done' ? 'active' : ''}" data-st="done">ครบแล้ว</button>
+        </div>
+      </div>
+      <input class="search-input" id="linenDashSearch" type="search" placeholder="ค้นหาชนิดผ้า เช่น ผ้าเช็ดหน้า, ผ้าปู..." value="${escapeHtml(state.searchQuery)}">
+    </div>
+
+    <div class="table-panel desktop-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width:56px">ลำดับ</th>
+            <th>ชนิดผ้า</th>
+            <th class="num" style="width:160px">บันทึกแล้ว / โรงแรม</th>
+            <th class="num" style="width:140px">น้ำหนักเฉลี่ย</th>
+            <th class="center" style="width:140px">สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="mobile-list">${mobileCardsHtml}</div>
+  `;
+
+  ws.querySelectorAll('#linenDashSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.statusFilter = b.dataset.st;
+      renderLinenDashboard();
+    });
+  });
+
+  const sb = document.getElementById('linenDashSearch');
+  sb.addEventListener('input', () => {
+    state.searchQuery = sb.value;
+    const pos = sb.selectionStart;
+    renderLinenDashboard();
+    const sb2 = document.getElementById('linenDashSearch');
+    sb2.focus();
+    sb2.setSelectionRange(pos, pos);
+  });
+
+  ws.querySelectorAll('[data-linen]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.activeView = el.dataset.linen;
+      state.statusFilter = 'all';
+      state.searchQuery = '';
+      renderAll();
+    });
+  });
+}
+
+// ==========================================================
+// DETAIL VIEW A: Single Hotel -> List of Linen Items
+// ==========================================================
+function updateHotelLiveCounters(hotel) {
+  const stNow = getHotelStats(hotel);
+  document.getElementById('pageSubtitle').textContent =
+    `บันทึกแล้ว ${stNow.done} จาก ${stNow.total} รายการ (${stNow.pct}%) — คงเหลือ ${stNow.total - stNow.done} รายการ`;
+  const sBtns = document.querySelectorAll('#statusSeg .seg-btn');
+  if (sBtns.length === 3) {
+    sBtns[0].textContent = `ทั้งหมด (${stNow.total})`;
+    sBtns[1].textContent = `ยังไม่บันทึก (${stNow.total - stNow.done})`;
+    sBtns[2].textContent = `บันทึกแล้ว (${stNow.done})`;
+  }
+  renderSidebar();
+}
+
+function renderHotelView(hotel) {
+  const st = getHotelStats(hotel);
+  document.getElementById('pageTitle').textContent = hotel.display;
+  document.getElementById('pageSubtitle').textContent =
+    `บันทึกแล้ว ${st.done} จาก ${st.total} รายการ (${st.pct}%) — คงเหลือ ${st.total - st.done} รายการ`;
+  document.getElementById('addItemBtn').style.display = 'inline-flex';
+
+  const hasHK = st.hkTotal > 0;
+  const hasFB = st.fbTotal > 0;
+
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = hotel.items.filter(it => {
+    const done = isItemRecorded(it);
+    if (state.statusFilter === 'done' && !done) return false;
+    if (state.statusFilter === 'pending' && done) return false;
+    if (state.catFilter !== 'all' && it.cat !== state.catFilter) return false;
+    if (q && !it.name.toLowerCase().includes(q) && !String(it.note || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const hkItems = filtered.filter(i => i.cat === 'HK');
+  const fbItems = filtered.filter(i => i.cat === 'FB');
+
+  function buildTableGroup(title, catClass, list) {
+    if (list.length === 0) return '';
+    let out = `<tr class="cat-banner ${catClass}"><td colspan="9">${escapeHtml(title)} (${list.length} รายการ)</td></tr>`;
+    list.forEach((it, i) => {
+      const done = isItemRecorded(it);
+      const pill = done
+        ? '<span class="pill pill-done">บันทึกแล้ว</span>'
+        : '<span class="pill pill-empty">ยังไม่บันทึก</span>';
+      out += `
+        <tr data-item-id="${escapeHtml(it.id)}" data-hotel-sheet="${escapeHtml(hotel.sheet)}">
+          <td class="num">${i + 1}</td>
+          <td style="min-width:180px">${escapeHtml(it.name)}</td>
+          <td><input class="cell-input ${it.small ? 'filled' : ''}" data-field="small" inputmode="decimal" value="${escapeHtml(it.small)}" placeholder="—"></td>
+          <td><input class="cell-input ${it.large ? 'filled' : ''}" data-field="large" inputmode="decimal" value="${escapeHtml(it.large)}" placeholder="—"></td>
+          <td><input class="cell-input ${it.normal ? 'filled' : ''}" data-field="normal" inputmode="decimal" value="${escapeHtml(it.normal)}" placeholder="—"></td>
+          <td><input class="cell-input ${it.qty ? 'filled' : ''}" data-field="qty" inputmode="numeric" value="${escapeHtml(it.qty)}" placeholder="—"></td>
+          <td><input class="cell-input note-input ${it.note ? 'filled' : ''}" data-field="note" value="${escapeHtml(it.note)}" placeholder="หมายเหตุ"></td>
+          <td class="center status-cell">${pill}</td>
+          <td class="center"><button type="button" class="btn-del" data-del-item="${escapeHtml(it.id)}" data-del-hotel="${escapeHtml(hotel.sheet)}">ลบ</button></td>
+        </tr>
+      `;
+    });
+    return out;
+  }
+
+  function buildMobileGroup(title, catClass, list) {
+    if (list.length === 0) return '';
+    let out = `<div class="m-cat-header ${catClass}">${escapeHtml(title)} (${list.length} รายการ)</div>`;
+    list.forEach((it, i) => {
+      const done = isItemRecorded(it);
+      const pill = done
+        ? '<span class="pill pill-done">บันทึกแล้ว</span>'
+        : '<span class="pill pill-empty">ยังไม่บันทึก</span>';
+      out += `
+        <div class="m-card ${done ? 'is-done' : ''}" data-item-id="${escapeHtml(it.id)}" data-hotel-sheet="${escapeHtml(hotel.sheet)}">
+          <div class="m-card-head">
+            <div class="m-card-title"><span class="m-card-num">${i + 1}.</span>${escapeHtml(it.name)}</div>
+            <div class="m-card-head-right">
+              <div class="status-cell">${pill}</div>
+              <button type="button" class="btn-del" data-del-item="${escapeHtml(it.id)}" data-del-hotel="${escapeHtml(hotel.sheet)}">ลบ</button>
+            </div>
+          </div>
+          <div class="m-weights-grid">
+            <div class="m-field"><label>ไซส์เล็ก (กก.)</label><input class="${it.small ? 'filled' : ''}" data-field="small" inputmode="decimal" value="${escapeHtml(it.small)}" placeholder="—"></div>
+            <div class="m-field"><label>ไซส์ใหญ่ (กก.)</label><input class="${it.large ? 'filled' : ''}" data-field="large" inputmode="decimal" value="${escapeHtml(it.large)}" placeholder="—"></div>
+            <div class="m-field"><label>ธรรมดา (กก.)</label><input class="${it.normal ? 'filled' : ''}" data-field="normal" inputmode="decimal" value="${escapeHtml(it.normal)}" placeholder="—"></div>
+          </div>
+          <div class="m-extra-grid">
+            <div class="m-field"><label>จำนวน (ผืน)</label><input class="${it.qty ? 'filled' : ''}" data-field="qty" inputmode="numeric" value="${escapeHtml(it.qty)}" placeholder="—"></div>
+            <div class="m-field"><label>หมายเหตุ</label><input class="m-note ${it.note ? 'filled' : ''}" data-field="note" value="${escapeHtml(it.note)}" placeholder="เพิ่มหมายเหตุ..."></div>
+          </div>
+        </div>
+      `;
+    });
+    return out;
+  }
+
+  let tableBodyHtml = '';
+  tableBodyHtml += buildTableGroup('หมวด HK — ผ้าห้องพัก / Housekeeping', 'hk', hkItems);
+  tableBodyHtml += buildTableGroup('หมวด FB — ผ้าห้องอาหารและจัดเลี้ยง / Food & Beverage', 'fb', fbItems);
+  if (!tableBodyHtml) tableBodyHtml = `<tr><td colspan="9"><div class="empty-state" style="border:none">ไม่พบรายการผ้าที่ตรงกับเงื่อนไขที่เลือก</div></td></tr>`;
+
+  let mobileBodyHtml = '';
+  mobileBodyHtml += buildMobileGroup('หมวด HK — ผ้าห้องพัก', 'hk', hkItems);
+  mobileBodyHtml += buildMobileGroup('หมวด FB — ผ้าห้องอาหาร', 'fb', fbItems);
+  if (!mobileBodyHtml) mobileBodyHtml = `<div class="empty-state">ไม่พบรายการผ้าที่ตรงกับเงื่อนไขที่เลือก</div>`;
+
+  const catSegHtml = (hasHK && hasFB) ? `
+    <div class="segmented" id="catSeg">
+      <button type="button" class="seg-btn ${state.catFilter === 'all' ? 'active' : ''}" data-cat="all">ทุกหมวด</button>
+      <button type="button" class="seg-btn ${state.catFilter === 'HK' ? 'active' : ''}" data-cat="HK">HK (${st.hkTotal})</button>
+      <button type="button" class="seg-btn ${state.catFilter === 'FB' ? 'active' : ''}" data-cat="FB">FB (${st.fbTotal})</button>
+    </div>
+  ` : '';
+
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="segmented" id="statusSeg">
+          <button type="button" class="seg-btn ${state.statusFilter === 'all' ? 'active' : ''}" data-st="all">ทั้งหมด (${st.total})</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'pending' ? 'active' : ''}" data-st="pending">ยังไม่บันทึก (${st.total - st.done})</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'done' ? 'active' : ''}" data-st="done">บันทึกแล้ว (${st.done})</button>
+        </div>
+        ${catSegHtml}
+      </div>
+      <input class="search-input" id="searchBox" type="search" placeholder="ค้นหาชื่อผ้าหรือหมายเหตุ..." value="${escapeHtml(state.searchQuery)}">
+    </div>
+
+    <div class="table-panel desktop-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width:48px">ที่</th>
+            <th>รายการผ้า</th>
+            <th class="center" style="width:105px">ไซส์เล็ก (กก.)</th>
+            <th class="center" style="width:105px">ไซส์ใหญ่ (กก.)</th>
+            <th class="center" style="width:105px">ธรรมดา (กก.)</th>
+            <th class="center" style="width:96px">จำนวน (ผืน)</th>
+            <th style="width:170px">หมายเหตุ</th>
+            <th class="center" style="width:112px">สถานะ</th>
+            <th class="center" style="width:54px">ลบ</th>
+          </tr>
+        </thead>
+        <tbody>${tableBodyHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="mobile-list">${mobileBodyHtml}</div>
+  `;
+
+  ws.querySelectorAll('[data-del-item]').forEach(btn => {
+    btn.addEventListener('click', () => requestDeleteItem(btn.dataset.delHotel, btn.dataset.delItem));
+  });
+
+  ws.querySelectorAll('#statusSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => { state.statusFilter = b.dataset.st; renderHotelView(hotel); });
+  });
+  ws.querySelectorAll('#catSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => { state.catFilter = b.dataset.cat; renderHotelView(hotel); });
+  });
+  const searchBox = document.getElementById('searchBox');
+  searchBox.addEventListener('input', () => {
+    state.searchQuery = searchBox.value;
+    const pos = searchBox.selectionStart;
+    renderHotelView(hotel);
+    const sb2 = document.getElementById('searchBox');
+    sb2.focus();
+    sb2.setSelectionRange(pos, pos);
+  });
+
+  ws.querySelectorAll('[data-item-id] input[data-field]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const container = inp.closest('[data-item-id]');
+      const id = container.dataset.itemId;
+      const field = inp.dataset.field;
+      const item = hotel.items.find(x => x.id === id);
+      if (!item) return;
+
+      item[field] = inp.value;
+      const done = isItemRecorded(item);
+      const pillHtml = done
+        ? '<span class="pill pill-done">บันทึกแล้ว</span>'
+        : '<span class="pill pill-empty">ยังไม่บันทึก</span>';
+
+      ws.querySelectorAll(`[data-item-id="${CSS.escape(id)}"]`).forEach(el => {
+        const otherInp = el.querySelector(`input[data-field="${field}"]`);
+        if (otherInp && otherInp !== inp) otherInp.value = inp.value;
+        if (otherInp) otherInp.classList.toggle('filled', inp.value.trim() !== '');
+        const sc = el.querySelector('.status-cell');
+        if (sc) sc.innerHTML = pillHtml;
+        if (el.classList.contains('m-card')) el.classList.toggle('is-done', done);
+      });
+
+      persistState();
+      queueCloudUpsert(hotel, item, false);
+      updateHotelLiveCounters(hotel);
+    });
+  });
+}
+
+// ==========================================================
+// DETAIL VIEW B: Single Linen Type -> List of Hotels Top-to-Bottom
+// ==========================================================
+function updateLinenLiveCounters(groupName) {
+  const grp = getAllLinenGroups().find(g => g.name === groupName);
+  if (!grp) return;
+  document.getElementById('pageSubtitle').textContent =
+    `บันทึกแล้ว ${grp.done} จาก ${grp.total} รายการ (${grp.pct}%) — คงเหลือ ${grp.total - grp.done} รายการ`;
+  const sBtns = document.querySelectorAll('#linenStatusSeg .seg-btn');
+  if (sBtns.length === 3) {
+    sBtns[0].textContent = `ทั้งหมด (${grp.total})`;
+    sBtns[1].textContent = `ยังไม่บันทึก (${grp.total - grp.done})`;
+    sBtns[2].textContent = `บันทึกแล้ว (${grp.done})`;
+  }
+  const avg = computeGroupAverages(grp.entries);
+  const elS = document.getElementById('avgSmall');
+  const elL = document.getElementById('avgLarge');
+  const elN = document.getElementById('avgNormal');
+  const elO = document.getElementById('avgOverall');
+  if (elS) elS.textContent = avg.small !== '—' ? `${avg.small} กก.` : '—';
+  if (elL) elL.textContent = avg.large !== '—' ? `${avg.large} กก.` : '—';
+  if (elN) elN.textContent = avg.normal !== '—' ? `${avg.normal} กก.` : '—';
+  if (elO) elO.textContent = avg.overall !== '—' ? `${avg.overall} กก.` : '—';
+  renderSidebar();
+}
+
+function renderLinenTypeView(groupName) {
+  const grp = getAllLinenGroups().find(g => g.name === groupName);
+  if (!grp) { renderLinenDashboard(); return; }
+
+  document.getElementById('pageTitle').textContent = `ชนิดผ้า : ${grp.name}`;
+  document.getElementById('pageSubtitle').textContent =
+    `บันทึกแล้ว ${grp.done} จาก ${grp.total} รายการ (${grp.pct}%) — คงเหลือ ${grp.total - grp.done} รายการ`;
+  document.getElementById('addItemBtn').style.display = 'inline-flex';
+
+  const avg = computeGroupAverages(grp.entries);
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = grp.entries.filter(e => {
+    const done = isItemRecorded(e.item);
+    if (state.statusFilter === 'done' && !done) return false;
+    if (state.statusFilter === 'pending' && done) return false;
+    if (q && !e.hotel.display.toLowerCase().includes(q) && !e.item.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  let tableRowsHtml = '';
+  let mobileCardsHtml = '';
+
+  filtered.forEach((e, idx) => {
+    const h = e.hotel;
+    const it = e.item;
+    const done = isItemRecorded(it);
+    const pill = done
+      ? '<span class="pill pill-done">บันทึกแล้ว</span>'
+      : '<span class="pill pill-empty">ยังไม่บันทึก</span>';
+    const catCls = it.cat === 'FB' ? 'fb' : 'hk';
+    const showSubName = it.name !== grp.name;
+
+    tableRowsHtml += `
+      <tr data-item-id="${escapeHtml(it.id)}" data-hotel-sheet="${escapeHtml(h.sheet)}">
+        <td class="num">${idx + 1}</td>
+        <td style="min-width:170px">
+          <strong>${escapeHtml(h.display)}</strong>
+          ${showSubName ? `<span class="sub-item-name">${escapeHtml(it.name)}</span>` : ''}
+        </td>
+        <td class="center"><span class="cat-tag ${catCls}">${escapeHtml(it.cat)}</span></td>
+        <td><input class="cell-input ${it.small ? 'filled' : ''}" data-field="small" inputmode="decimal" value="${escapeHtml(it.small)}" placeholder="—"></td>
+        <td><input class="cell-input ${it.large ? 'filled' : ''}" data-field="large" inputmode="decimal" value="${escapeHtml(it.large)}" placeholder="—"></td>
+        <td><input class="cell-input ${it.normal ? 'filled' : ''}" data-field="normal" inputmode="decimal" value="${escapeHtml(it.normal)}" placeholder="—"></td>
+        <td><input class="cell-input ${it.qty ? 'filled' : ''}" data-field="qty" inputmode="numeric" value="${escapeHtml(it.qty)}" placeholder="—"></td>
+        <td><input class="cell-input note-input ${it.note ? 'filled' : ''}" data-field="note" value="${escapeHtml(it.note)}" placeholder="หมายเหตุ"></td>
+        <td class="center status-cell">${pill}</td>
+        <td class="center"><button type="button" class="btn-del" data-del-item="${escapeHtml(it.id)}" data-del-hotel="${escapeHtml(h.sheet)}">ลบ</button></td>
+      </tr>
+    `;
+
+    mobileCardsHtml += `
+      <div class="m-card ${done ? 'is-done' : ''}" data-item-id="${escapeHtml(it.id)}" data-hotel-sheet="${escapeHtml(h.sheet)}">
+        <div class="m-card-head">
+          <div>
+            <div class="m-card-title">
+              <span class="m-card-num">${idx + 1}.</span>${escapeHtml(h.display)}
+              <span class="cat-tag ${catCls}" style="margin-left:6px">${escapeHtml(it.cat)}</span>
+            </div>
+            ${showSubName ? `<span class="sub-item-name">${escapeHtml(it.name)}</span>` : ''}
+          </div>
+          <div class="m-card-head-right">
+            <div class="status-cell">${pill}</div>
+            <button type="button" class="btn-del" data-del-item="${escapeHtml(it.id)}" data-del-hotel="${escapeHtml(h.sheet)}">ลบ</button>
+          </div>
+        </div>
+        <div class="m-weights-grid">
+          <div class="m-field"><label>ไซส์เล็ก (กก.)</label><input class="${it.small ? 'filled' : ''}" data-field="small" inputmode="decimal" value="${escapeHtml(it.small)}" placeholder="—"></div>
+          <div class="m-field"><label>ไซส์ใหญ่ (กก.)</label><input class="${it.large ? 'filled' : ''}" data-field="large" inputmode="decimal" value="${escapeHtml(it.large)}" placeholder="—"></div>
+          <div class="m-field"><label>ธรรมดา (กก.)</label><input class="${it.normal ? 'filled' : ''}" data-field="normal" inputmode="decimal" value="${escapeHtml(it.normal)}" placeholder="—"></div>
+        </div>
+        <div class="m-extra-grid">
+          <div class="m-field"><label>จำนวน (ผืน)</label><input class="${it.qty ? 'filled' : ''}" data-field="qty" inputmode="numeric" value="${escapeHtml(it.qty)}" placeholder="—"></div>
+          <div class="m-field"><label>หมายเหตุ</label><input class="m-note ${it.note ? 'filled' : ''}" data-field="note" value="${escapeHtml(it.note)}" placeholder="เพิ่มหมายเหตุ..."></div>
+        </div>
+      </div>
+    `;
+  });
+
+  if (!tableRowsHtml) {
+    tableRowsHtml = `<tr><td colspan="10"><div class="empty-state" style="border:none">ไม่พบโรงแรมที่ตรงกับเงื่อนไขที่เลือก</div></td></tr>`;
+    mobileCardsHtml = `<div class="empty-state">ไม่พบโรงแรมที่ตรงกับเงื่อนไขที่เลือก</div>`;
+  }
+
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="kpi-bar cols-4">
+      <div class="kpi-cell"><div class="kpi-label">เฉลี่ย ไซส์เล็ก</div><div class="kpi-value" id="avgSmall">${avg.small !== '—' ? avg.small + ' กก.' : '—'}</div></div>
+      <div class="kpi-cell"><div class="kpi-label">เฉลี่ย ไซส์ใหญ่</div><div class="kpi-value" id="avgLarge">${avg.large !== '—' ? avg.large + ' กก.' : '—'}</div></div>
+      <div class="kpi-cell"><div class="kpi-label">เฉลี่ย ธรรมดา</div><div class="kpi-value" id="avgNormal">${avg.normal !== '—' ? avg.normal + ' กก.' : '—'}</div></div>
+      <div class="kpi-cell"><div class="kpi-label">เฉลี่ยรวมทุกขนาด</div><div class="kpi-value accent" id="avgOverall">${avg.overall !== '—' ? avg.overall + ' กก.' : '—'}</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="segmented" id="linenStatusSeg">
+          <button type="button" class="seg-btn ${state.statusFilter === 'all' ? 'active' : ''}" data-st="all">ทั้งหมด (${grp.total})</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'pending' ? 'active' : ''}" data-st="pending">ยังไม่บันทึก (${grp.total - grp.done})</button>
+          <button type="button" class="seg-btn ${state.statusFilter === 'done' ? 'active' : ''}" data-st="done">บันทึกแล้ว (${grp.done})</button>
+        </div>
+      </div>
+      <input class="search-input" id="linenHotelSearch" type="search" placeholder="ค้นหาชื่อโรงแรม..." value="${escapeHtml(state.searchQuery)}">
+    </div>
+
+    <div class="table-panel desktop-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width:46px">ที่</th>
+            <th>โรงแรม</th>
+            <th class="center" style="width:68px">หมวด</th>
+            <th class="center" style="width:102px">ไซส์เล็ก (กก.)</th>
+            <th class="center" style="width:102px">ไซส์ใหญ่ (กก.)</th>
+            <th class="center" style="width:102px">ธรรมดา (กก.)</th>
+            <th class="center" style="width:92px">จำนวน (ผืน)</th>
+            <th style="width:160px">หมายเหตุ</th>
+            <th class="center" style="width:110px">สถานะ</th>
+            <th class="center" style="width:54px">ลบ</th>
+          </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="mobile-list">${mobileCardsHtml}</div>
+  `;
+
+  ws.querySelectorAll('[data-del-item]').forEach(btn => {
+    btn.addEventListener('click', () => requestDeleteItem(btn.dataset.delHotel, btn.dataset.delItem));
+  });
+
+  ws.querySelectorAll('#linenStatusSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => { state.statusFilter = b.dataset.st; renderLinenTypeView(groupName); });
+  });
+
+  const sb = document.getElementById('linenHotelSearch');
+  sb.addEventListener('input', () => {
+    state.searchQuery = sb.value;
+    const pos = sb.selectionStart;
+    renderLinenTypeView(groupName);
+    const sb2 = document.getElementById('linenHotelSearch');
+    sb2.focus();
+    sb2.setSelectionRange(pos, pos);
+  });
+
+  ws.querySelectorAll('[data-item-id] input[data-field]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const container = inp.closest('[data-item-id]');
+      const id = container.dataset.itemId;
+      const sh = container.dataset.hotelSheet;
+      const field = inp.dataset.field;
+      const hotel = state.hotels.find(h => h.sheet === sh);
+      if (!hotel) return;
+      const item = hotel.items.find(x => x.id === id);
+      if (!item) return;
+
+      item[field] = inp.value;
+      const done = isItemRecorded(item);
+      const pillHtml = done
+        ? '<span class="pill pill-done">บันทึกแล้ว</span>'
+        : '<span class="pill pill-empty">ยังไม่บันทึก</span>';
+
+      ws.querySelectorAll(`[data-item-id="${CSS.escape(id)}"]`).forEach(el => {
+        const otherInp = el.querySelector(`input[data-field="${field}"]`);
+        if (otherInp && otherInp !== inp) otherInp.value = inp.value;
+        if (otherInp) otherInp.classList.toggle('filled', inp.value.trim() !== '');
+        const sc = el.querySelector('.status-cell');
+        if (sc) sc.innerHTML = pillHtml;
+        if (el.classList.contains('m-card')) el.classList.toggle('is-done', done);
+      });
+
+      persistState();
+      queueCloudUpsert(hotel, item, false);
+      updateLinenLiveCounters(groupName);
+    });
+  });
+}
+
+function renderAll() {
+  renderSidebar();
+  if (state.navMode === 'hotel') {
+    if (state.activeView === 'dashboard') {
+      renderHotelDashboard();
+    } else {
+      const h = state.hotels.find(x => x.sheet === state.activeView);
+      if (h) renderHotelView(h);
+      else renderHotelDashboard();
+    }
+  } else {
+    if (state.activeView === 'dashboard') {
+      renderLinenDashboard();
+    } else {
+      renderLinenTypeView(state.activeView);
+    }
+  }
+}
+
+// ==========================================================
+// Pure-JS Zero-Dependency XLSX Writer (Uncompressed ZIP)
+// ==========================================================
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipStore(files) {
+  const enc = new TextEncoder();
+  const entries = files.map(f => ({
+    nameBytes: enc.encode(f.name),
+    dataBytes: typeof f.data === 'string' ? enc.encode(f.data) : f.data,
+  }));
+
+  let offset = 0;
+  const localParts = [];
+  const centralParts = [];
+
+  for (const e of entries) {
+    const crc = crc32(e.dataBytes);
+    const size = e.dataBytes.length;
+    const nLen = e.nameBytes.length;
+
+    const lh = new ArrayBuffer(30 + nLen);
+    const lv = new DataView(lh);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nLen, true);
+    new Uint8Array(lh, 30).set(e.nameBytes);
+    localParts.push(new Uint8Array(lh), e.dataBytes);
+
+    const ch = new ArrayBuffer(46 + nLen);
+    const cv = new DataView(ch);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nLen, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(ch, 46).set(e.nameBytes);
+    centralParts.push(new Uint8Array(ch));
+
+    offset += 30 + nLen + size;
+  }
+
+  const cdStart = offset;
+  let cdSize = 0;
+  for (const p of centralParts) cdSize += p.length;
+
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, cdStart, true);
+
+  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+}
+
+function xmlEsc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function exportToXlsx() {
+  const ssList = [];
+  const ssIdx = new Map();
+  const ss = (t) => {
+    const str = String(t);
+    if (!ssIdx.has(str)) { ssIdx.set(str, ssList.length); ssList.push(str); }
+    return ssIdx.get(str);
+  };
+  const colLtr = (i) => String.fromCharCode(64 + i);
+  const numOrStrCell = (ref, styleId, val) => {
+    const v = String(val ?? '').trim();
+    if (!v) return `<c r="${ref}" s="${styleId}"/>`;
+    if (/^\d+(\.\d+)?$/.test(v)) return `<c r="${ref}" s="${styleId}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${styleId}" t="s"><v>${ss(v)}</v></c>`;
+  };
+
+  let tocRows = '';
+  tocRows += `<row r="1" ht="28" customHeight="1"><c r="A1" s="1" t="s"><v>${ss('บริษัท ธาราเซอร์วิส จำกัด — สารบัญใบชั่งน้ำหนักผ้า (HK / FB)')}</v></c><c r="B1" s="1"/><c r="C1" s="1"/><c r="D1" s="1"/><c r="E1" s="1"/><c r="F1" s="1"/></row>`;
+  tocRows += `<row r="2" ht="10" customHeight="1"/>`;
+  const tocH = ['ลำดับ', 'โรงแรม (คลิกเพื่อเปิดใบชั่ง)', 'HK (บันทึก/ทั้งหมด)', 'FB (บันทึก/ทั้งหมด)', 'รวมบันทึกแล้ว', 'สถานะ'];
+  tocRows += `<row r="3" ht="24" customHeight="1">` + tocH.map((h, i) => `<c r="${colLtr(i+1)}3" s="4" t="s"><v>${ss(h)}</v></c>`).join('') + `</row>`;
+
+  let tocLinks = '';
+  let grandTotal = 0, grandDone = 0;
+  state.hotels.forEach((h, idx) => {
+    const r = idx + 4;
+    const st = getHotelStats(h);
+    grandTotal += st.total;
+    grandDone += st.done;
+    const stText = st.done === 0 ? 'ยังไม่เริ่ม' : (st.done === st.total ? 'บันทึกครบแล้ว' : 'กำลังบันทึก');
+    tocRows += `<row r="${r}" ht="22" customHeight="1">`
+      + `<c r="A${r}" s="7"><v>${idx + 1}</v></c>`
+      + `<c r="B${r}" s="11" t="s"><v>${ss(h.display)}</v></c>`
+      + `<c r="C${r}" s="7" t="s"><v>${ss(st.hkDone + ' / ' + st.hkTotal)}</v></c>`
+      + `<c r="D${r}" s="7" t="s"><v>${ss(st.fbTotal > 0 ? (st.fbDone + ' / ' + st.fbTotal) : '-')}</v></c>`
+      + `<c r="E${r}" s="7" t="s"><v>${ss(st.done + ' / ' + st.total + ' (' + st.pct + '%)')}</v></c>`
+      + `<c r="F${r}" s="7" t="s"><v>${ss(stText)}</v></c>`
+      + `</row>`;
+    tocLinks += `<hyperlink ref="B${r}" location="'${xmlEsc(h.sheet)}'!A1"/>`;
+  });
+  const tr = state.hotels.length + 4;
+  const gPct = grandTotal > 0 ? Math.round((grandDone / grandTotal) * 100) : 0;
+  tocRows += `<row r="${tr}" ht="24" customHeight="1">`
+    + `<c r="A${tr}" s="12"/><c r="B${tr}" s="12" t="s"><v>${ss('รวมทั้งหมด (' + state.hotels.length + ' โรงแรม)')}</v></c>`
+    + `<c r="C${tr}" s="12"/><c r="D${tr}" s="12"/>`
+    + `<c r="E${tr}" s="12" t="s"><v>${ss(grandDone + ' / ' + grandTotal + ' (' + gPct + '%)')}</v></c>`
+    + `<c r="F${tr}" s="12"/>`
+    + `</row>`;
+
+  const tocXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetProperties><pageSetUpPr fitToPage="1"/></sheetProperties>
+  <sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="20"/>
+  <cols>
+    <col min="1" max="1" width="9" customWidth="1"/>
+    <col min="2" max="2" width="30" customWidth="1"/>
+    <col min="3" max="3" width="20" customWidth="1"/>
+    <col min="4" max="4" width="20" customWidth="1"/>
+    <col min="5" max="5" width="20" customWidth="1"/>
+    <col min="6" max="6" width="16" customWidth="1"/>
+  </cols>
+  <sheetData>${tocRows}</sheetData>
+  <mergeCells count="1"><mergeCell ref="A1:F1"/></mergeCells>
+  <hyperlinks>${tocLinks}</hyperlinks>
+  <pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
+  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>
+</worksheet>`;
+
+  const sheets = [{ name: 'สารบัญ', xml: tocXml }];
+
+  for (const h of state.hotels) {
+    const hk = h.items.filter(x => x.cat === 'HK');
+    const fb = h.items.filter(x => x.cat === 'FB');
+    const nTot = hk.length + fb.length;
+    const rh = nTot >= 32 ? 17.5 : (nTot >= 24 ? 19.5 : 21.5);
+    const merges = ['A1:G1', 'A2:G2'];
+    let rows = '';
+    rows += `<row r="1" ht="26" customHeight="1"><c r="A1" s="1" t="s"><v>${ss('บริษัท ธาราเซอร์วิส จำกัด — ใบชั่งน้ำหนักผ้า')}</v></c>` + [2,3,4,5,6,7].map(c => `<c r="${colLtr(c)}1" s="1"/>`).join('') + `</row>`;
+    rows += `<row r="2" ht="22" customHeight="1"><c r="A2" s="2" t="s"><v>${ss('โรงแรม : ' + h.display)}</v></c>` + [2,3,4,5,6,7].map(c => `<c r="${colLtr(c)}2" s="2"/>`).join('') + `</row>`;
+    const hdrs = ['ที่', 'รายการผ้า', 'ไซส์เล็ก\n(กก.)', 'ไซส์ใหญ่\n(กก.)', 'ธรรมดา\n(กก.)', 'จำนวนที่ชั่ง\n(ผืน)', 'หมายเหตุ'];
+    rows += `<row r="3" ht="30" customHeight="1">` + hdrs.map((x, i) => `<c r="${colLtr(i+1)}3" s="4" t="s"><v>${ss(x)}</v></c>`).join('') + `</row>`;
+
+    let cr = 4;
+    const writeGroup = (label, sid, list) => {
+      rows += `<row r="${cr}" ht="21" customHeight="1"><c r="A${cr}" s="${sid}" t="s"><v>${ss(label)}</v></c>` + [2,3,4,5,6,7].map(c => `<c r="${colLtr(c)}${cr}" s="${sid}"/>`).join('') + `</row>`;
+      merges.push(`A${cr}:G${cr}`);
+      cr++;
+      list.forEach((it, idx) => {
+        rows += `<row r="${cr}" ht="${rh}" customHeight="1">`
+          + `<c r="A${cr}" s="7"><v>${idx + 1}</v></c>`
+          + `<c r="B${cr}" s="8" t="s"><v>${ss(it.name)}</v></c>`
+          + numOrStrCell(`C${cr}`, 9, it.small)
+          + numOrStrCell(`D${cr}`, 9, it.large)
+          + numOrStrCell(`E${cr}`, 9, it.normal)
+          + numOrStrCell(`F${cr}`, 9, it.qty)
+          + (it.note ? `<c r="G${cr}" s="8" t="s"><v>${ss(it.note)}</v></c>` : `<c r="G${cr}" s="9"/>`)
+          + `</row>`;
+        cr++;
+      });
+    };
+
+    if (hk.length) writeGroup(`หมวด HK — ผ้าห้องพัก / Housekeeping (${hk.length} รายการ)`, 5, hk);
+    if (fb.length) writeGroup(`หมวด FB — ผ้าห้องอาหารและจัดเลี้ยง / Food & Beverage (${fb.length} รายการ)`, 6, fb);
+
+    for (let b = 0; b < 2; b++) {
+      rows += `<row r="${cr}" ht="${rh}" customHeight="1">` + [1,2,3,4,5,6,7].map(c => `<c r="${colLtr(c)}${cr}" s="9"/>`).join('') + `</row>`;
+      cr++;
+    }
+
+    const shXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetProperties><pageSetUpPr fitToPage="1"/></sheetProperties>
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="${rh}"/>
+  <cols>
+    <col min="1" max="1" width="6" customWidth="1"/>
+    <col min="2" max="2" width="32" customWidth="1"/>
+    <col min="3" max="3" width="12.5" customWidth="1"/>
+    <col min="4" max="4" width="12.5" customWidth="1"/>
+    <col min="5" max="5" width="12.5" customWidth="1"/>
+    <col min="6" max="6" width="12.5" customWidth="1"/>
+    <col min="7" max="7" width="20" customWidth="1"/>
+  </cols>
+  <sheetData>${rows}</sheetData>
+  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>
+  <pageMargins left="0.35" right="0.35" top="0.35" bottom="0.35" header="0.2" footer="0.2"/>
+  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>
+</worksheet>`;
+    sheets.push({ name: h.sheet, xml: shXml });
+  }
+
+  const ssXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${ssList.length}" uniqueCount="${ssList.length}">${ssList.map(t => `<si><t xml:space="preserve">${xmlEsc(t)}</t></si>`).join('')}</sst>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="7">
+    <font><sz val="10.5"/><name val="Tahoma"/></font>
+    <font><b/><sz val="15"/><name val="Tahoma"/></font>
+    <font><b/><sz val="11"/><name val="Tahoma"/></font>
+    <font><sz val="11"/><name val="Tahoma"/></font>
+    <font><b/><sz val="10.5"/><name val="Tahoma"/></font>
+    <font><b/><u/><sz val="11"/><color rgb="FF1F4E79"/><name val="Tahoma"/></font>
+    <font><i/><sz val="10"/><color rgb="FF595959"/><name val="Tahoma"/></font>
+  </fonts>
+  <fills count="6">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDCE4EE"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF5"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF4EFE6"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left style="thin"><color rgb="FF333333"/></left><right style="thin"><color rgb="FF333333"/></right><top style="thin"><color rgb="FF333333"/></top><bottom style="thin"><color rgb="FF333333"/></bottom><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="13">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const nSh = sheets.length;
+  const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${nSh+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId${nSh+2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const ctXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+
+  const files = [
+    { name: '[Content_Types].xml', data: ctXml },
+    { name: '_rels/.rels', data: rootRels },
+    { name: 'xl/workbook.xml', data: wbXml },
+    { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+    { name: 'xl/styles.xml', data: stylesXml },
+    { name: 'xl/sharedStrings.xml', data: ssXml },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i+1}.xml`, data: s.xml })),
+  ];
+
+  const blob = buildZipStore(files);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  a.href = url;
+  a.download = `ใบชั่งน้ำหนักผ้า_HK_FB_${stamp}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว');
+}
+
+// ==========================================================
+// Pure-JS Zero-Dependency XLSX Reader
+// ==========================================================
+async function inflateRaw(bytes) {
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  const ab = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function readZipEntries(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const dv = new DataView(arrayBuffer);
+  let eocdPos = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+  }
+  if (eocdPos < 0) throw new Error('ไฟล์ไม่ใช่รูปแบบ Excel (.xlsx)');
+  const cdCount = dv.getUint16(eocdPos + 10, true);
+  let cdOff = dv.getUint32(eocdPos + 16, true);
+  const dec = new TextDecoder('utf-8');
+  const map = new Map();
+
+  for (let i = 0; i < cdCount; i++) {
+    if (dv.getUint32(cdOff, true) !== 0x02014b50) break;
+    const method = dv.getUint16(cdOff + 10, true);
+    const compSize = dv.getUint32(cdOff + 20, true);
+    const nameLen = dv.getUint16(cdOff + 28, true);
+    const extraLen = dv.getUint16(cdOff + 30, true);
+    const commentLen = dv.getUint16(cdOff + 32, true);
+    const localOff = dv.getUint32(cdOff + 42, true);
+    const name = dec.decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+    cdOff += 46 + nameLen + extraLen + commentLen;
+
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(dataStart, dataStart + compSize);
+    const content = method === 0 ? raw : (method === 8 ? await inflateRaw(raw) : raw);
+    map.set(name, dec.decode(content));
+  }
+  return map;
+}
+
+function cleanImportedNum(txt) {
+  const s = String(txt || '').trim();
+  if (!s) return '';
+  if (/^\d+\.\d{5,}$/.test(s)) {
+    const n = parseFloat(s);
+    if (!isNaN(n)) return String(parseFloat(n.toFixed(4)));
+  }
+  return s;
+}
+
+async function importFromXlsx(file) {
+  try {
+    const ab = await file.arrayBuffer();
+    const files = await readZipEntries(ab);
+    const parser = new DOMParser();
+
+    const wbDoc = parser.parseFromString(files.get('xl/workbook.xml'), 'application/xml');
+    const relsDoc = parser.parseFromString(files.get('xl/_rels/workbook.xml.rels'), 'application/xml');
+    const relMap = {};
+    relsDoc.querySelectorAll('Relationship').forEach(r => {
+      relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+    });
+
+    const ss = [];
+    if (files.has('xl/sharedStrings.xml')) {
+      const ssDoc = parser.parseFromString(files.get('xl/sharedStrings.xml'), 'application/xml');
+      ssDoc.querySelectorAll('si').forEach(si => {
+        let t = '';
+        si.querySelectorAll('t').forEach(tn => { t += tn.textContent || ''; });
+        ss.push(t);
+      });
+    }
+
+    const colIdx = (ref) => {
+      let n = 0;
+      for (const ch of ref) {
+        if (ch >= 'A' && ch <= 'Z') n = n * 26 + (ch.charCodeAt(0) - 64);
+        else break;
+      }
+      return n - 1;
+    };
+
+    const importedHotels = [];
+    wbDoc.querySelectorAll('sheet').forEach(sh => {
+      const shName = sh.getAttribute('name');
+      if (shName === 'สารบัญ') return;
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let target = relMap[rid];
+      if (!target) return;
+      if (!target.startsWith('xl/')) target = 'xl/' + target;
+      const xmlText = files.get(target);
+      if (!xmlText) return;
+
+      const sDoc = parser.parseFromString(xmlText, 'application/xml');
+      let displayName = shName;
+      let currCat = 'HK';
+      const items = [];
+
+      sDoc.querySelectorAll('sheetData > row').forEach(row => {
+        const vals = ['', '', '', '', '', '', ''];
+        row.querySelectorAll('c').forEach(c => {
+          const ci = colIdx(c.getAttribute('r') || '');
+          if (ci < 0 || ci >= 7) return;
+          const t = c.getAttribute('t');
+          const v = c.querySelector('v');
+          let txt = '';
+          if (v) txt = t === 's' ? (ss[parseInt(v.textContent, 10)] || '') : cleanImportedNum(v.textContent || '');
+          else {
+            const isEl = c.querySelector('is');
+            if (isEl) txt = isEl.textContent || '';
+          }
+          vals[ci] = txt.trim();
+        });
+
+        const first = vals[0];
+        if (first.startsWith('โรงแรม')) {
+          const idx = first.indexOf(':');
+          if (idx >= 0 && first.slice(idx + 1).trim()) displayName = first.slice(idx + 1).trim();
+          return;
+        }
+        if (first.startsWith('หมวด HK')) { currCat = 'HK'; return; }
+        if (first.startsWith('หมวด FB')) { currCat = 'FB'; return; }
+        if (/^\d+$/.test(first) && vals[1]) {
+          items.push({
+            id: `${shName}_${currCat}_${items.length + 1}`,
+            cat: currCat,
+            name: vals[1],
+            small: vals[2],
+            large: vals[3],
+            normal: vals[4],
+            qty: vals[5],
+            note: vals[6],
+          });
+        }
+      });
+
+      if (items.length > 0) importedHotels.push({ sheet: shName, display: displayName, items });
+    });
+
+    if (importedHotels.length === 0) {
+      showToast('ไม่พบข้อมูลตารางผ้าในไฟล์ Excel ที่เลือก');
+      return;
+    }
+    state.hotels = importedHotels;
+    state.activeView = 'dashboard';
+    persistState();
+    renderAll();
+    showToast(`นำเข้าข้อมูลสำเร็จ (${importedHotels.length} โรงแรม)`);
+    if (cloudSync.url) {
+      pushAllToSheets(true);
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบไฟล์');
+  }
+}
+
+// ==========================================================
+// Event Wiring
+// ==========================================================
+document.getElementById('menuBtn').addEventListener('click', () => setSidebarOpen(true));
+document.getElementById('closeSidebarBtn').addEventListener('click', () => setSidebarOpen(false));
+document.getElementById('sidebarBackdrop').addEventListener('click', () => setSidebarOpen(false));
+
+document.getElementById('modeHotelBtn').addEventListener('click', () => {
+  if (state.navMode === 'hotel') return;
+  state.navMode = 'hotel';
+  state.activeView = 'dashboard';
+  state.statusFilter = 'all';
+  state.catFilter = 'all';
+  state.searchQuery = '';
+  renderAll();
+});
+
+document.getElementById('modeLinenBtn').addEventListener('click', () => {
+  if (state.navMode === 'linen') return;
+  state.navMode = 'linen';
+  state.activeView = 'dashboard';
+  state.statusFilter = 'all';
+  state.catFilter = 'all';
+  state.searchQuery = '';
+  renderAll();
+});
+
+document.getElementById('sidebarSearch').addEventListener('input', (e) => {
+  state.sidebarQuery = e.target.value;
+  renderSidebar();
+});
+
+document.getElementById('exportBtn').addEventListener('click', exportToXlsx);
+
+const fileInput = document.getElementById('xlsxFileInput');
+document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) {
+    importFromXlsx(fileInput.files[0]);
+    fileInput.value = '';
+  }
+});
+
+const addModal = document.getElementById('addModal');
+document.getElementById('addItemBtn').addEventListener('click', () => {
+  const hotelGroup = document.getElementById('addHotelGroup');
+  const hotelSel = document.getElementById('newItemHotel');
+  const nameInp = document.getElementById('newItemName');
+  const titleEl = document.getElementById('addModalTitle');
+
+  if (state.navMode === 'linen' && state.activeView !== 'dashboard') {
+    titleEl.textContent = `เพิ่ม "${state.activeView}" ให้โรงแรม`;
+    hotelGroup.style.display = 'block';
+    hotelSel.innerHTML = state.hotels.map(h =>
+      `<option value="${escapeHtml(h.sheet)}">${escapeHtml(h.display)}</option>`
+    ).join('');
+    nameInp.value = state.activeView;
+  } else {
+    titleEl.textContent = 'เพิ่มรายการผ้าใหม่';
+    hotelGroup.style.display = 'none';
+    nameInp.value = '';
+  }
+  addModal.classList.add('open');
+  nameInp.focus();
+});
+document.getElementById('cancelModalBtn').addEventListener('click', () => addModal.classList.remove('open'));
+addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.remove('open'); });
+document.getElementById('confirmAddBtn').addEventListener('click', () => {
+  const name = document.getElementById('newItemName').value.trim();
+  const cat = document.getElementById('newItemCat').value;
+  if (!name) return;
+  const targetSheet = (state.navMode === 'linen' && state.activeView !== 'dashboard')
+    ? document.getElementById('newItemHotel').value
+    : state.activeView;
+  const hotel = state.hotels.find(h => h.sheet === targetSheet);
+  if (!hotel) return;
+  const newItem = {
+    id: `${hotel.sheet}_${cat}_${Date.now()}`,
+    cat,
+    name,
+    small: '',
+    large: '',
+    normal: '',
+    qty: '',
+    note: '',
+  };
+  hotel.items.push(newItem);
+  persistState();
+  queueCloudUpsert(hotel, newItem, true);
+  addModal.classList.remove('open');
+  renderAll();
+  showToast(`เพิ่ม "${name}" ใน ${hotel.display} แล้ว`);
+});
+
+// Delete Confirm Modal
+const delModal = document.getElementById('delModal');
+document.getElementById('cancelDelBtn').addEventListener('click', () => {
+  pendingDelete = null;
+  delModal.classList.remove('open');
+});
+delModal.addEventListener('click', (e) => {
+  if (e.target === delModal) { pendingDelete = null; delModal.classList.remove('open'); }
+});
+document.getElementById('confirmDelBtn').addEventListener('click', () => {
+  if (!pendingDelete) return;
+  const { hotelSheet, itemId } = pendingDelete;
+  const h = state.hotels.find(x => x.sheet === hotelSheet);
+  if (h) {
+    const idx = h.items.findIndex(x => x.id === itemId);
+    if (idx >= 0) {
+      const removed = h.items.splice(idx, 1)[0];
+      lastDeleted = { hotelSheet, item: removed, index: idx };
+      persistState();
+      queueCloudDelete(removed.id);
+      delModal.classList.remove('open');
+      pendingDelete = null;
+      // If in linen mode and this was the last item of that linen group, go back to linen dashboard
+      if (state.navMode === 'linen' && state.activeView !== 'dashboard') {
+        const stillExists = getAllLinenGroups().some(g => g.name === state.activeView);
+        if (!stillExists) state.activeView = 'dashboard';
+      }
+      renderAll();
+      showToast(`ลบ "${removed.name}" ออกจาก ${h.display} แล้ว`, true);
+      return;
+    }
+  }
+  pendingDelete = null;
+  delModal.classList.remove('open');
+});
+
+// ==========================================================
+// Google Sheets Real-time Database Sync Engine
+// ==========================================================
+const cloudSync = {
+  url: '',
+  intervalSec: 8,
+  status: 'disconnected', // 'disconnected' | 'connected' | 'syncing' | 'error'
+  lastSyncText: '—',
+  lastError: '',
+  inFlight: false,
+  pollTimer: null,
+  debounceTimers: new Map(),
+  queue: {}, // itemId -> { action: 'upsertItem'|'deleteItem', ... }
+  pendingRemoteApply: false,
+};
+
+function loadCloudConfig() {
+  let hasSaved = false;
+  try {
+    const raw = localStorage.getItem(SHEETS_CFG_KEY);
+    if (raw) {
+      hasSaved = true;
+      const cfg = JSON.parse(raw);
+      cloudSync.url = String(cfg.url || '').trim();
+      cloudSync.intervalSec = Number.isFinite(Number(cfg.intervalSec)) ? Number(cfg.intervalSec) : 8;
+    }
+  } catch (e) {}
+
+  if (!hasSaved && DEFAULT_SHEETS_URL) {
+    cloudSync.url = DEFAULT_SHEETS_URL;
+    cloudSync.intervalSec = 8;
+    saveCloudConfig();
+  }
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const apiParam = (params.get('api') || '').trim();
+    if (apiParam && /^https:\/\/script\.google\.com\/macros\/s\//.test(apiParam)) {
+      cloudSync.url = apiParam;
+      saveCloudConfig();
+    }
+  } catch (e) {}
+
+  try {
+    const qRaw = localStorage.getItem(SHEETS_QUEUE_KEY);
+    if (qRaw) {
+      const q = JSON.parse(qRaw);
+      if (q && typeof q === 'object') cloudSync.queue = q;
+    }
+  } catch (e) {}
+}
+
+function saveCloudConfig() {
+  try {
+    localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify({
+      url: cloudSync.url,
+      intervalSec: cloudSync.intervalSec,
+    }));
+  } catch (e) {}
+}
+
+function persistCloudQueue() {
+  try {
+    localStorage.setItem(SHEETS_QUEUE_KEY, JSON.stringify(cloudSync.queue));
+  } catch (e) {}
+}
+
+function getPendingQueueCount() {
+  return Object.keys(cloudSync.queue).length;
+}
+
+function formatNowHHMMSS() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+}
+
+function updateSyncIndicator() {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncBtnLabel');
+  const mDot = document.getElementById('modalSyncDot');
+  const mText = document.getElementById('modalSyncText');
+  const mMeta = document.getElementById('modalSyncMeta');
+  const disBtn = document.getElementById('disconnectSheetsBtn');
+  const qCount = getPendingQueueCount();
+
+  let cls = '';
+  let btnTxt = 'เชื่อมต่อชีต';
+  let modalTxt = 'ยังไม่เชื่อมต่อ (เก็บเฉพาะในเครื่องนี้)';
+
+  if (cloudSync.url) {
+    if (cloudSync.status === 'syncing') {
+      cls = 'syncing';
+      btnTxt = qCount > 0 ? `กำลังส่ง (${qCount})` : 'กำลังซิงค์...';
+      modalTxt = 'กำลังซิงค์ข้อมูลกับ Google Sheets...';
+    } else if (cloudSync.status === 'error') {
+      cls = 'error';
+      btnTxt = qCount > 0 ? `ออฟไลน์ (รอส่ง ${qCount})` : 'เชื่อมต่อขัดข้อง';
+      modalTxt = cloudSync.lastError ? `ขัดข้อง: ${cloudSync.lastError}` : 'ไม่สามารถติดต่อ Google Sheets ได้';
+    } else {
+      cls = 'connected';
+      btnTxt = qCount > 0 ? `รอส่ง (${qCount})` : 'ซิงค์สด';
+      modalTxt = qCount > 0 ? `เชื่อมต่อแล้ว (รอส่ง ${qCount} รายการ)` : 'เชื่อมต่อ Google Sheets เรียลไทม์แล้ว';
+    }
+  }
+
+  if (dot) dot.className = 'sync-dot' + (cls ? ' ' + cls : '');
+  if (label) label.textContent = btnTxt;
+  if (mDot) mDot.className = 'sync-dot' + (cls ? ' ' + cls : '');
+  if (mText) mText.textContent = modalTxt;
+  if (mMeta) mMeta.textContent = cloudSync.url ? `ล่าสุด ${cloudSync.lastSyncText}` : '—';
+  if (disBtn) disBtn.style.display = cloudSync.url ? 'inline-flex' : 'none';
+}
+
+async function postToSheets(payload) {
+  if (!cloudSync.url) throw new Error('ยังไม่ได้ตั้งค่า URL');
+  const res = await fetch(cloudSync.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow',
+  });
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new Error('คำตอบจาก Apps Script ไม่ถูกต้อง (ตรวจสอบสิทธิ์ Anyone)');
+  }
+  if (!json.ok) throw new Error(json.error || 'บันทึกขึ้นชีตไม่สำเร็จ');
+  return json;
+}
+
+async function getFromSheets(action = 'getAll') {
+  if (!cloudSync.url) throw new Error('ยังไม่ได้ตั้งค่า URL');
+  const sep = cloudSync.url.includes('?') ? '&' : '?';
+  const url = `${cloudSync.url}${sep}action=${encodeURIComponent(action)}&_t=${Date.now()}`;
+  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new Error('ไม่สามารถอ่านข้อมูลจากชีตได้ (ตรวจสอบ URL และสิทธิ์ Anyone)');
+  }
+  if (!json.ok) throw new Error(json.error || 'ดึงข้อมูลจากชีตไม่สำเร็จ');
+  return json;
+}
+
+function queueCloudUpsert(hotel, item, immediate = false) {
+  if (!cloudSync.url) return;
+  cloudSync.queue[item.id] = {
+    action: 'upsertItem',
+    hotelSheet: hotel.sheet,
+    hotelDisplay: hotel.display,
+    item: { ...item },
+  };
+  persistCloudQueue();
+  updateSyncIndicator();
+
+  if (cloudSync.debounceTimers.has(item.id)) {
+    clearTimeout(cloudSync.debounceTimers.get(item.id));
+  }
+  const delay = immediate ? 30 : 650;
+  const timer = setTimeout(() => {
+    cloudSync.debounceTimers.delete(item.id);
+    flushCloudQueue();
+  }, delay);
+  cloudSync.debounceTimers.set(item.id, timer);
+}
+
+function queueCloudDelete(itemId) {
+  if (!cloudSync.url) return;
+  if (cloudSync.debounceTimers.has(itemId)) {
+    clearTimeout(cloudSync.debounceTimers.get(itemId));
+    cloudSync.debounceTimers.delete(itemId);
+  }
+  cloudSync.queue[itemId] = {
+    action: 'deleteItem',
+    itemId,
+  };
+  persistCloudQueue();
+  updateSyncIndicator();
+  flushCloudQueue();
+}
+
+async function flushCloudQueue() {
+  if (!cloudSync.url || cloudSync.inFlight) return;
+  const keys = Object.keys(cloudSync.queue);
+  if (keys.length === 0) return;
+
+  cloudSync.inFlight = true;
+  cloudSync.status = 'syncing';
+  updateSyncIndicator();
+
+  try {
+    for (const k of keys) {
+      const job = cloudSync.queue[k];
+      if (!job) continue;
+      // Snapshot before sending so newer edits during request are preserved
+      const sentSnap = JSON.stringify(job);
+      await postToSheets(job);
+      if (JSON.stringify(cloudSync.queue[k]) === sentSnap) {
+        delete cloudSync.queue[k];
+        persistCloudQueue();
+      }
+    }
+    cloudSync.status = 'connected';
+    cloudSync.lastError = '';
+    cloudSync.lastSyncText = formatNowHHMMSS();
+    const hint = document.getElementById('saveHint');
+    if (hint) hint.textContent = `ซิงค์ชีตแล้ว ${cloudSync.lastSyncText.slice(0, 5)}`;
+  } catch (err) {
+    cloudSync.status = 'error';
+    cloudSync.lastError = err.message || 'ส่งข้อมูลไม่สำเร็จ';
+  } finally {
+    cloudSync.inFlight = false;
+    updateSyncIndicator();
+    if (getPendingQueueCount() > 0 && cloudSync.status === 'connected') {
+      setTimeout(flushCloudQueue, 200);
+    }
+  }
+}
+
+function mergeRemoteHotels(remoteHotels) {
+  // Preserve any pending local edits in cloudSync.queue so they aren't overwritten before flush
+  const pending = cloudSync.queue;
+  const merged = JSON.parse(JSON.stringify(remoteHotels));
+
+  for (const [id, job] of Object.entries(pending)) {
+    if (job.action === 'deleteItem') {
+      for (const h of merged) {
+        h.items = h.items.filter(it => it.id !== id);
+      }
+    } else if (job.action === 'upsertItem') {
+      let targetH = merged.find(h => h.sheet === job.hotelSheet);
+      if (!targetH) {
+        targetH = { sheet: job.hotelSheet, display: job.hotelDisplay || job.hotelSheet, items: [] };
+        merged.push(targetH);
+      }
+      const idx = targetH.items.findIndex(it => it.id === id);
+      if (idx >= 0) targetH.items[idx] = { ...job.item };
+      else targetH.items.push({ ...job.item });
+    }
+  }
+  return merged;
+}
+
+function isUserEditingWorkspaceInput() {
+  const el = document.activeElement;
+  return !!(el && el.tagName === 'INPUT' && el.closest('#workspace'));
+}
+
+async function pullFromSheets(silent = false) {
+  if (!cloudSync.url) return;
+  if (cloudSync.inFlight) return;
+  if (getPendingQueueCount() > 0) {
+    await flushCloudQueue();
+    if (getPendingQueueCount() > 0) return;
+  }
+
+  cloudSync.inFlight = true;
+  if (!silent) {
+    cloudSync.status = 'syncing';
+    updateSyncIndicator();
+  }
+
+  try {
+    const res = await getFromSheets('getAll');
+    cloudSync.status = 'connected';
+    cloudSync.lastError = '';
+    cloudSync.lastSyncText = formatNowHHMMSS();
+
+    if (Array.isArray(res.hotels) && res.hotels.length > 0) {
+      const merged = mergeRemoteHotels(res.hotels);
+      const changed = JSON.stringify(merged) !== JSON.stringify(state.hotels);
+      if (changed) {
+        state.hotels = merged;
+        persistState();
+        if (isUserEditingWorkspaceInput()) {
+          cloudSync.pendingRemoteApply = true;
+        } else {
+          renderAll();
+        }
+      }
+      if (!silent) showToast(`ดึงข้อมูลล่าสุดจากชีตแล้ว (${res.hotels.length} โรงแรม)`);
+    } else if (!silent) {
+      showToast('เชื่อมต่อชีตแล้ว — ชีตยังว่างอยู่ กด "ส่งข้อมูลทั้งหมดขึ้นชีต" เพื่อเริ่มใช้งาน');
+    }
+  } catch (err) {
+    cloudSync.status = 'error';
+    cloudSync.lastError = err.message || 'ดึงข้อมูลไม่สำเร็จ';
+    if (!silent) showToast(cloudSync.lastError);
+  } finally {
+    cloudSync.inFlight = false;
+    updateSyncIndicator();
+  }
+}
+
+async function pushAllToSheets(silent = false) {
+  if (!cloudSync.url) {
+    showToast('กรุณากรอกลิงก์ Google Apps Script ก่อน');
+    return;
+  }
+  cloudSync.inFlight = true;
+  cloudSync.status = 'syncing';
+  updateSyncIndicator();
+  try {
+    const res = await postToSheets({ action: 'syncAll', hotels: state.hotels });
+    cloudSync.queue = {};
+    persistCloudQueue();
+    cloudSync.status = 'connected';
+    cloudSync.lastError = '';
+    cloudSync.lastSyncText = formatNowHHMMSS();
+    if (!silent) {
+      showToast(`ส่งข้อมูลขึ้น Google Sheets สำเร็จ (${res.hotels} โรงแรม / ${res.count} รายการ)`);
+    }
+  } catch (err) {
+    cloudSync.status = 'error';
+    cloudSync.lastError = err.message || 'ส่งข้อมูลไม่สำเร็จ';
+    showToast(cloudSync.lastError);
+  } finally {
+    cloudSync.inFlight = false;
+    updateSyncIndicator();
+  }
+}
+
+function restartCloudPolling() {
+  if (cloudSync.pollTimer) {
+    clearInterval(cloudSync.pollTimer);
+    cloudSync.pollTimer = null;
+  }
+  if (!cloudSync.url || cloudSync.intervalSec <= 0) return;
+  cloudSync.pollTimer = setInterval(() => {
+    if (document.hidden) return;
+    if (getPendingQueueCount() > 0) flushCloudQueue();
+    else pullFromSheets(true);
+  }, cloudSync.intervalSec * 1000);
+}
+
+// Re-render deferred remote updates once user finishes typing in an input
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (cloudSync.pendingRemoteApply && !isUserEditingWorkspaceInput()) {
+      cloudSync.pendingRemoteApply = false;
+      renderAll();
+    }
+  }, 150);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && cloudSync.url) {
+    if (getPendingQueueCount() > 0) flushCloudQueue();
+    else pullFromSheets(true);
+  }
+});
+
+window.addEventListener('online', () => {
+  if (cloudSync.url) {
+    if (getPendingQueueCount() > 0) flushCloudQueue();
+    else pullFromSheets(true);
+  }
+});
+
+// Settings Modal Wiring
+const sheetsModal = document.getElementById('sheetsModal');
+function openSheetsModal() {
+  document.getElementById('sheetsUrlInput').value = cloudSync.url;
+  document.getElementById('sheetsIntervalSelect').value = String(cloudSync.intervalSec);
+  updateSyncIndicator();
+  sheetsModal.classList.add('open');
+}
+document.getElementById('sheetsBtn').addEventListener('click', openSheetsModal);
+document.getElementById('closeSheetsModalBtn').addEventListener('click', () => sheetsModal.classList.remove('open'));
+sheetsModal.addEventListener('click', (e) => { if (e.target === sheetsModal) sheetsModal.classList.remove('open'); });
+
+document.getElementById('saveSheetsBtn').addEventListener('click', async () => {
+  const rawUrl = document.getElementById('sheetsUrlInput').value.trim();
+  const interval = Number(document.getElementById('sheetsIntervalSelect').value);
+  if (rawUrl && !/^https:\/\/script\.google\.com\//.test(rawUrl)) {
+    showToast('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/...');
+    return;
+  }
+  cloudSync.url = rawUrl;
+  cloudSync.intervalSec = Number.isFinite(interval) ? interval : 8;
+  saveCloudConfig();
+  restartCloudPolling();
+
+  if (!cloudSync.url) {
+    cloudSync.status = 'disconnected';
+    updateSyncIndicator();
+    sheetsModal.classList.remove('open');
+    showToast('สลับกลับไปเก็บข้อมูลเฉพาะในเครื่องนี้แล้ว');
+    return;
+  }
+
+  await pullFromSheets(false);
+});
+
+document.getElementById('disconnectSheetsBtn').addEventListener('click', () => {
+  cloudSync.url = '';
+  cloudSync.status = 'disconnected';
+  cloudSync.lastError = '';
+  saveCloudConfig();
+  restartCloudPolling();
+  document.getElementById('sheetsUrlInput').value = '';
+  updateSyncIndicator();
+  showToast('ยกเลิกการเชื่อมต่อ Google Sheets แล้ว');
+});
+
+document.getElementById('pullSheetsBtn').addEventListener('click', () => pullFromSheets(false));
+document.getElementById('pushAllSheetsBtn').addEventListener('click', () => pushAllToSheets(false));
+
+document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+    showToast('คัดลอกโค้ด Apps Script แล้ว — นำไปวางใน Google Sheets ได้เลย');
+  } catch (e) {
+    showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเปิดไฟล์ GoogleAppsScript_ฐานข้อมูลน้ำหนักผ้า.gs');
+  }
+});
+
+document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
+  const url = document.getElementById('sheetsUrlInput').value.trim() || cloudSync.url;
+  if (!url) {
+    showToast('กรุณากรอกลิงก์ Google Apps Script ก่อน');
+    return;
+  }
+  const base = window.location.href.split('?')[0];
+  const shareUrl = `${base}?api=${encodeURIComponent(url)}`;
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    showToast('คัดลอกลิงก์พร้อมตั้งค่าแล้ว ส่งให้ทีมเปิดใช้งานได้ทันที');
+  } catch (e) {
+    showToast('ไม่สามารถคัดลอกลิงก์ได้');
+  }
+});
+
+loadState();
+loadCloudConfig();
+renderAll();
+updateSyncIndicator();
+if (cloudSync.url) {
+  restartCloudPolling();
+  pullFromSheets(true);
+}
+</script>
+</body>
+</html>
