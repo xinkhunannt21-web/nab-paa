@@ -977,6 +977,152 @@
   }
   .setup-steps-box li { margin-bottom: 4px; }
 
+  /* AssistiveTouch-style Draggable Floating Calculator Button */
+  .calc-fab {
+    position: fixed;
+    right: 14px;
+    bottom: 24px;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.90);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(17, 24, 39, 0.14);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    z-index: 90;
+    touch-action: none;
+    user-select: none;
+    opacity: 0.82;
+    transition: opacity 0.2s ease, transform 0.15s ease, left 0.22s cubic-bezier(.2,.8,.2,1), top 0.22s cubic-bezier(.2,.8,.2,1);
+    padding: 0;
+  }
+  .calc-fab:hover, .calc-fab:active { opacity: 1; }
+  .calc-fab.dragging {
+    cursor: grabbing;
+    opacity: 1;
+    transform: scale(1.06);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .calc-fab-inner {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: rgba(243, 244, 246, 0.95);
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    pointer-events: none;
+  }
+
+  /* Calculator Modal */
+  .calc-result-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .calc-result-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .calc-result-main {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc-result-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+  .calc-quick-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .calc-quick-btn {
+    flex: 1;
+    height: 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .calc-quick-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .calc-quick-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .calc-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .calc-rounds-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    font-size: 12.5px;
+  }
+  .calc-rounds-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .calc-rounds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 96px;
+    overflow-y: auto;
+  }
+  .calc-round-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .calc-target-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+  }
+  .calc-target-title {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .calc-target-title strong { color: var(--text-primary); }
+
   @media (max-width: 900px) {
     .sidebar {
       position: fixed;
@@ -1179,6 +1325,87 @@
       <button class="btn" id="disconnectSheetsBtn" type="button" style="margin-right:auto;display:none">ยกเลิกเชื่อมต่อ</button>
       <button class="btn" id="closeSheetsModalBtn" type="button">ปิด</button>
       <button class="btn btn-primary" id="saveSheetsBtn" type="button">บันทึกและเชื่อมต่อ</button>
+    </div>
+  </div>
+</div>
+
+<!-- AssistiveTouch-style Draggable Calculator Button -->
+<button type="button" class="calc-fab" id="calcFab" aria-label="เครื่องคิดเลขเฉลี่ยน้ำหนักผ้า" title="ลากย้ายตำแหน่งได้ • แตะเพื่อเปิดเครื่องคิดเลขเฉลี่ย">
+  <span class="calc-fab-inner">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+      <line x1="8" y1="6" x2="16" y2="6"></line>
+      <line x1="8" y1="11" x2="8.01" y2="11"></line>
+      <line x1="12" y1="11" x2="12.01" y2="11"></line>
+      <line x1="16" y1="11" x2="16.01" y2="11"></line>
+      <line x1="8" y1="15" x2="8.01" y2="15"></line>
+      <line x1="12" y1="15" x2="12.01" y2="15"></line>
+      <line x1="16" y1="15" x2="16.01" y2="15"></line>
+      <line x1="8" y1="19" x2="12" y2="19"></line>
+      <line x1="16" y1="19" x2="16.01" y2="19"></line>
+    </svg>
+  </span>
+</button>
+
+<!-- Average Weight Calculator Modal -->
+<div class="modal-backdrop" id="calcModal">
+  <div class="modal-box wide">
+    <h3 class="modal-title">เครื่องคิดเลขเฉลี่ยน้ำหนักผ้า</h3>
+
+    <div class="calc-result-card">
+      <div class="calc-result-label" id="calcResultLabel">น้ำหนักเฉลี่ยต่อผืน</div>
+      <div class="calc-result-main" id="calcAvgKg">0.000 กก./ผืน</div>
+      <div class="calc-result-sub" id="calcAvgSub">กรอกน้ำหนักรวมและจำนวนผืนด้านล่าง</div>
+    </div>
+
+    <div class="calc-grid-2">
+      <div class="form-group" style="margin-bottom:8px">
+        <label class="form-label" for="calcTotalKg">น้ำหนักรวมที่ชั่งได้ (กก.)</label>
+        <input class="form-control" id="calcTotalKg" type="text" inputmode="decimal" placeholder="เช่น 6.45">
+      </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label class="form-label" for="calcTareKg">หักตะกร้า/ภาชนะ (กก.)</label>
+        <input class="form-control" id="calcTareKg" type="text" inputmode="decimal" placeholder="0 (เว้นว่างได้)">
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:10px">
+      <label class="form-label" for="calcQty">จำนวนผ้าที่ชั่ง (ผืน)</label>
+      <input class="form-control" id="calcQty" type="text" inputmode="numeric" value="10" placeholder="เช่น 10">
+      <div class="calc-quick-row" id="calcQuickQty">
+        <button type="button" class="calc-quick-btn" data-qty="5">5 ผืน</button>
+        <button type="button" class="calc-quick-btn active" data-qty="10">10 ผืน</button>
+        <button type="button" class="calc-quick-btn" data-qty="20">20 ผืน</button>
+        <button type="button" class="calc-quick-btn" data-qty="50">50 ผืน</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="calcAddRoundBtn" style="height:34px;font-size:12.5px">+ เก็บรอบนี้ไว้เฉลี่ยรวม</button>
+      <button type="button" class="btn" id="calcClearBtn" style="height:34px;font-size:12.5px">ล้างค่า</button>
+    </div>
+
+    <div class="calc-rounds-box" id="calcRoundsBox" style="display:none">
+      <div class="calc-rounds-head">
+        <span id="calcRoundsSummary">รวม 0 รอบ</span>
+        <button type="button" class="btn" id="calcClearRoundsBtn" style="height:26px;padding:0 8px;font-size:11.5px">ล้างรอบทั้งหมด</button>
+      </div>
+      <div class="calc-rounds-list" id="calcRoundsList"></div>
+    </div>
+
+    <div class="calc-target-box" id="calcTargetBox" style="display:none">
+      <div class="calc-target-title">รายการล่าสุดที่เลือก: <strong id="calcTargetName">—</strong></div>
+      <div class="segmented" id="calcTargetFieldSeg" style="width:100%;display:flex">
+        <button type="button" class="seg-btn" data-tfield="small" style="flex:1">ไซส์เล็ก</button>
+        <button type="button" class="seg-btn" data-tfield="large" style="flex:1">ไซส์ใหญ่</button>
+        <button type="button" class="seg-btn active" data-tfield="normal" style="flex:1">ธรรมดา</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="closeCalcBtn" type="button">ปิด</button>
+      <button class="btn" id="copyCalcBtn" type="button">คัดลอกค่า</button>
+      <button class="btn btn-primary" id="applyCalcBtn" type="button" style="display:none">ใส่ค่าลงรายการ</button>
     </div>
   </div>
 </div>
@@ -3133,6 +3360,317 @@ if (cloudSync.url) {
   restartCloudPolling();
   pullFromSheets(true);
 }
+
+// ==========================================================
+// AssistiveTouch-style Draggable Floating Calculator
+// ==========================================================
+const CALC_POS_KEY = 'tara_calc_fab_pos_v1';
+let lastFocusedTarget = null; // { hotelSheet, hotelDisplay, itemId, itemName, field }
+let calcRounds = []; // [{ netKg, qty }]
+
+// Track last focused weight/qty input across Hotel & Linen views
+document.addEventListener('focusin', (e) => {
+  const inp = e.target;
+  if (!inp || inp.tagName !== 'INPUT' || !inp.dataset.field) return;
+  const container = inp.closest('[data-item-id]');
+  if (!container) return;
+  const itemId = container.dataset.itemId;
+  let hotelSheet = container.dataset.hotelSheet || '';
+  if (!hotelSheet && state.navMode === 'hotel' && state.activeView !== 'dashboard') {
+    hotelSheet = state.activeView;
+  }
+  const hotel = state.hotels.find(h => h.sheet === hotelSheet);
+  if (!hotel) return;
+  const item = hotel.items.find(x => x.id === itemId);
+  if (!item) return;
+  const f = inp.dataset.field;
+  lastFocusedTarget = {
+    hotelSheet: hotel.sheet,
+    hotelDisplay: hotel.display,
+    itemId: item.id,
+    itemName: item.name,
+    field: (f === 'small' || f === 'large' || f === 'normal') ? f : (lastFocusedTarget?.field || 'normal'),
+  };
+});
+
+(function initAssistiveCalcFab() {
+  const fab = document.getElementById('calcFab');
+  if (!fab) return;
+
+  const FAB_SIZE = 54;
+  const MARGIN = 12;
+
+  function clampPos(x, y) {
+    const maxX = Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN);
+    const maxY = Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN);
+    return {
+      x: Math.min(Math.max(MARGIN, x), maxX),
+      y: Math.min(Math.max(MARGIN, y), maxY),
+    };
+  }
+
+  function applyPos(x, y) {
+    const p = clampPos(x, y);
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    fab.style.left = `${p.x}px`;
+    fab.style.top = `${p.y}px`;
+    return p;
+  }
+
+  // Restore saved position or default bottom-right
+  try {
+    const saved = JSON.parse(localStorage.getItem(CALC_POS_KEY) || 'null');
+    if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+      applyPos(saved.x, saved.y);
+    } else {
+      applyPos(window.innerWidth - FAB_SIZE - MARGIN, window.innerHeight - FAB_SIZE - 28);
+    }
+  } catch (e) {
+    applyPos(window.innerWidth - FAB_SIZE - MARGIN, window.innerHeight - FAB_SIZE - 28);
+  }
+
+  window.addEventListener('resize', () => {
+    const rect = fab.getBoundingClientRect();
+    const snapX = (rect.left + FAB_SIZE / 2 < window.innerWidth / 2)
+      ? MARGIN
+      : window.innerWidth - FAB_SIZE - MARGIN;
+    applyPos(snapX, rect.top);
+  });
+
+  let startX = 0, startY = 0, origX = 0, origY = 0;
+  let dragging = false, moved = false;
+
+  fab.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    moved = false;
+    const rect = fab.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    origX = rect.left;
+    origY = rect.top;
+    fab.setPointerCapture(e.pointerId);
+    fab.classList.add('dragging');
+  });
+
+  fab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+    if (moved) {
+      applyPos(origX + dx, origY + dy);
+    }
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    fab.classList.remove('dragging');
+    try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (!moved) {
+      openCalcModal();
+      return;
+    }
+
+    // Snap smoothly to nearest horizontal edge (like iPhone AssistiveTouch)
+    const rect = fab.getBoundingClientRect();
+    const snapX = (rect.left + FAB_SIZE / 2 < window.innerWidth / 2)
+      ? MARGIN
+      : window.innerWidth - FAB_SIZE - MARGIN;
+    const finalPos = applyPos(snapX, rect.top);
+    try { localStorage.setItem(CALC_POS_KEY, JSON.stringify(finalPos)); } catch (_) {}
+  }
+
+  fab.addEventListener('pointerup', endDrag);
+  fab.addEventListener('pointercancel', endDrag);
+})();
+
+const calcModal = document.getElementById('calcModal');
+const calcTotalKgInp = document.getElementById('calcTotalKg');
+const calcTareKgInp = document.getElementById('calcTareKg');
+const calcQtyInp = document.getElementById('calcQty');
+
+function parseNumVal(str) {
+  const n = parseFloat(String(str || '').replace(/,/g, '.').trim());
+  return (!isNaN(n) && isFinite(n)) ? n : 0;
+}
+
+function getCurrentCalcResult() {
+  const totalKg = parseNumVal(calcTotalKgInp.value);
+  const tareKg = parseNumVal(calcTareKgInp.value);
+  const qty = Math.floor(parseNumVal(calcQtyInp.value));
+  const currentNet = Math.max(0, totalKg - tareKg);
+
+  let sumNet = calcRounds.reduce((s, r) => s + r.netKg, 0);
+  let sumQty = calcRounds.reduce((s, r) => s + r.qty, 0);
+  let usingRounds = calcRounds.length > 0;
+
+  if (currentNet > 0 && qty > 0) {
+    sumNet += currentNet;
+    sumQty += qty;
+  }
+
+  const avg = (sumNet > 0 && sumQty > 0) ? (sumNet / sumQty) : 0;
+  return { totalKg, tareKg, currentNet, qty, sumNet, sumQty, avg, usingRounds };
+}
+
+function updateCalcDisplay() {
+  const r = getCurrentCalcResult();
+  const avgEl = document.getElementById('calcAvgKg');
+  const subEl = document.getElementById('calcAvgSub');
+  const lblEl = document.getElementById('calcResultLabel');
+
+  if (r.avg > 0) {
+    const avgStr = r.avg.toFixed(3);
+    const grams = Math.round(r.avg * 1000);
+    avgEl.textContent = `${avgStr} กก./ผืน`;
+    lblEl.textContent = r.usingRounds
+      ? `น้ำหนักเฉลี่ยรวม (${calcRounds.length + (r.currentNet > 0 && r.qty > 0 ? 1 : 0)} รอบ • ${r.sumQty} ผืน)`
+      : 'น้ำหนักเฉลี่ยต่อผืน';
+    subEl.textContent = `≈ ${grams.toLocaleString('th-TH')} กรัม/ผืน  •  น้ำหนักสุทธิ ${r.sumNet.toFixed(2)} กก. / ${r.sumQty} ผืน`;
+  } else {
+    avgEl.textContent = '0.000 กก./ผืน';
+    lblEl.textContent = 'น้ำหนักเฉลี่ยต่อผืน';
+    subEl.textContent = 'กรอกน้ำหนักรวมและจำนวนผืนด้านล่าง';
+  }
+
+  // Highlight matching quick qty pill
+  document.querySelectorAll('#calcQuickQty .calc-quick-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.qty) === r.qty);
+  });
+
+  // Render saved rounds if any
+  const box = document.getElementById('calcRoundsBox');
+  const list = document.getElementById('calcRoundsList');
+  const sumTxt = document.getElementById('calcRoundsSummary');
+  if (calcRounds.length > 0) {
+    box.style.display = 'block';
+    const rNet = calcRounds.reduce((s, x) => s + x.netKg, 0);
+    const rQty = calcRounds.reduce((s, x) => s + x.qty, 0);
+    sumTxt.textContent = `รอบที่เก็บไว้: ${calcRounds.length} รอบ (รวม ${rNet.toFixed(2)} กก. / ${rQty} ผืน)`;
+    list.innerHTML = calcRounds.map((rd, i) => `
+      <div class="calc-round-item">
+        <span>รอบ ${i + 1}: ${rd.netKg.toFixed(2)} กก. ÷ ${rd.qty} ผืน = <strong>${(rd.netKg / rd.qty).toFixed(3)} กก.</strong></span>
+        <button type="button" class="btn-del" data-rm-round="${i}" style="height:22px;padding:0 6px;font-size:11px">ลบ</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-rm-round]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        calcRounds.splice(Number(btn.dataset.rmRound), 1);
+        updateCalcDisplay();
+      });
+    });
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function openCalcModal() {
+  const targetBox = document.getElementById('calcTargetBox');
+  const applyBtn = document.getElementById('applyCalcBtn');
+  const targetNameEl = document.getElementById('calcTargetName');
+
+  if (lastFocusedTarget) {
+    targetBox.style.display = 'block';
+    applyBtn.style.display = 'inline-flex';
+    targetNameEl.textContent = `${lastFocusedTarget.hotelDisplay} — ${lastFocusedTarget.itemName}`;
+    document.querySelectorAll('#calcTargetFieldSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tfield === lastFocusedTarget.field);
+    });
+  } else {
+    targetBox.style.display = 'none';
+    applyBtn.style.display = 'none';
+  }
+
+  updateCalcDisplay();
+  calcModal.classList.add('open');
+  setTimeout(() => calcTotalKgInp.focus(), 60);
+}
+
+[calcTotalKgInp, calcTareKgInp, calcQtyInp].forEach(el => {
+  el.addEventListener('input', updateCalcDisplay);
+});
+
+document.querySelectorAll('#calcQuickQty .calc-quick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    calcQtyInp.value = btn.dataset.qty;
+    updateCalcDisplay();
+  });
+});
+
+document.querySelectorAll('#calcTargetFieldSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!lastFocusedTarget) return;
+    lastFocusedTarget.field = btn.dataset.tfield;
+    document.querySelectorAll('#calcTargetFieldSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+  });
+});
+
+document.getElementById('calcAddRoundBtn').addEventListener('click', () => {
+  const r = getCurrentCalcResult();
+  if (r.currentNet <= 0 || r.qty <= 0) {
+    showToast('กรุณากรอกน้ำหนักรวมและจำนวนผืนก่อนเพิ่มรอบ');
+    return;
+  }
+  calcRounds.push({ netKg: r.currentNet, qty: r.qty });
+  calcTotalKgInp.value = '';
+  updateCalcDisplay();
+  calcTotalKgInp.focus();
+});
+
+document.getElementById('calcClearBtn').addEventListener('click', () => {
+  calcTotalKgInp.value = '';
+  calcTareKgInp.value = '';
+  calcQtyInp.value = '10';
+  calcRounds = [];
+  updateCalcDisplay();
+  calcTotalKgInp.focus();
+});
+
+document.getElementById('calcClearRoundsBtn').addEventListener('click', () => {
+  calcRounds = [];
+  updateCalcDisplay();
+});
+
+document.getElementById('closeCalcBtn').addEventListener('click', () => calcModal.classList.remove('open'));
+calcModal.addEventListener('click', (e) => { if (e.target === calcModal) calcModal.classList.remove('open'); });
+
+document.getElementById('copyCalcBtn').addEventListener('click', async () => {
+  const r = getCurrentCalcResult();
+  if (r.avg <= 0) { showToast('ยังไม่มีค่าเฉลี่ยให้คัดลอก'); return; }
+  const val = String(parseFloat(r.avg.toFixed(3)));
+  try {
+    await navigator.clipboard.writeText(val);
+    showToast(`คัดลอก ${val} กก./ผืน แล้ว`);
+  } catch (e) {
+    showToast(`ค่าเฉลี่ย: ${val} กก./ผืน`);
+  }
+});
+
+document.getElementById('applyCalcBtn').addEventListener('click', () => {
+  if (!lastFocusedTarget) return;
+  const r = getCurrentCalcResult();
+  if (r.avg <= 0) { showToast('กรุณากรอกน้ำหนักรวมและจำนวนผืนก่อน'); return; }
+  const hotel = state.hotels.find(h => h.sheet === lastFocusedTarget.hotelSheet);
+  if (!hotel) return;
+  const item = hotel.items.find(x => x.id === lastFocusedTarget.itemId);
+  if (!item) return;
+
+  const avgVal = String(parseFloat(r.avg.toFixed(3)));
+  item[lastFocusedTarget.field] = avgVal;
+  if (r.sumQty > 0) item.qty = String(r.sumQty);
+
+  persistState();
+  queueCloudUpsert(hotel, item, true);
+  renderAll();
+  calcModal.classList.remove('open');
+  const fieldLabel = lastFocusedTarget.field === 'small' ? 'ไซส์เล็ก' : (lastFocusedTarget.field === 'large' ? 'ไซส์ใหญ่' : 'ธรรมดา');
+  showToast(`ใส่ ${avgVal} กก. (${fieldLabel}) ลง "${item.name}" แล้ว`);
+});
 </script>
 </body>
 </html>
