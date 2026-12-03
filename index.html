@@ -3680,6 +3680,7 @@ function updateCalcDisplay() {
 }
 
 function openCalcModal() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const targetBox = document.getElementById('calcTargetBox');
   const applyBtn = document.getElementById('applyCalcBtn');
   const targetNameEl = document.getElementById('calcTargetName');
@@ -3698,7 +3699,6 @@ function openCalcModal() {
 
   updateCalcDisplay();
   calcModal.classList.add('open');
-  setTimeout(() => calcTotalKgInp.focus(), 60);
 }
 
 [calcTotalKgInp, calcTareKgInp, calcQtyInp].forEach(el => {
@@ -3731,7 +3731,6 @@ document.getElementById('calcAddRoundBtn').addEventListener('click', () => {
   calcRounds.push({ netKg: r.currentNet, qty: r.qty });
   calcTotalKgInp.value = '';
   updateCalcDisplay();
-  calcTotalKgInp.focus();
 });
 
 document.getElementById('calcClearBtn').addEventListener('click', () => {
@@ -3740,7 +3739,6 @@ document.getElementById('calcClearBtn').addEventListener('click', () => {
   calcQtyInp.value = '10';
   calcRounds = [];
   updateCalcDisplay();
-  calcTotalKgInp.focus();
 });
 
 document.getElementById('calcClearRoundsBtn').addEventListener('click', () => {
@@ -3869,9 +3867,8 @@ function setCalcMode(mode) {
   document.querySelectorAll('#calcModeSeg .seg-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.cmode === calcMode);
   });
-  if (calcMode === 'avg') {
-    setTimeout(() => calcTotalKgInp.focus(), 40);
-  } else {
+  if (calcMode === 'std') {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     renderStdCalc();
   }
 }
