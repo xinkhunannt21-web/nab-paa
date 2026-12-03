@@ -1123,6 +1123,77 @@
   }
   .calc-target-title strong { color: var(--text-primary); }
 
+  /* Standard Calculator Keypad Mode */
+  .calc-mode-seg {
+    display: flex;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .calc-mode-seg .seg-btn { flex: 1; height: 36px; font-size: 13px; }
+  .std-screen {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    text-align: right;
+    margin-bottom: 10px;
+  }
+  .std-expr {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    min-height: 18px;
+    word-break: break-all;
+  }
+  .std-val {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+  .std-pad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .std-key {
+    height: 48px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .std-key:hover { background: var(--bg-hover); }
+  .std-key:active { background: var(--bg-subtle); transform: scale(0.98); }
+  .std-key.op {
+    background: var(--bg-subtle);
+    color: var(--accent);
+    font-size: 20px;
+  }
+  .std-key.fn {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+  .std-key.eq {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-size: 20px;
+  }
+  .std-key.eq:hover { background: var(--accent-hover); }
+  .std-key.zero { grid-column: span 2; }
+
   @media (max-width: 900px) {
     .sidebar {
       position: fixed;
@@ -1347,50 +1418,91 @@
   </span>
 </button>
 
-<!-- Average Weight Calculator Modal -->
+<!-- Average Weight & Standard Calculator Modal -->
 <div class="modal-backdrop" id="calcModal">
   <div class="modal-box wide">
-    <h3 class="modal-title">เครื่องคิดเลขเฉลี่ยน้ำหนักผ้า</h3>
+    <h3 class="modal-title" style="margin-bottom:10px">เครื่องคิดเลข</h3>
 
-    <div class="calc-result-card">
-      <div class="calc-result-label" id="calcResultLabel">น้ำหนักเฉลี่ยต่อผืน</div>
-      <div class="calc-result-main" id="calcAvgKg">0.000 กก./ผืน</div>
-      <div class="calc-result-sub" id="calcAvgSub">กรอกน้ำหนักรวมและจำนวนผืนด้านล่าง</div>
+    <div class="segmented calc-mode-seg" id="calcModeSeg">
+      <button type="button" class="seg-btn active" data-cmode="avg">คำนวณเฉลี่ยต่อผืน</button>
+      <button type="button" class="seg-btn" data-cmode="std">เครื่องคิดเลขทั่วไป</button>
     </div>
 
-    <div class="calc-grid-2">
-      <div class="form-group" style="margin-bottom:8px">
-        <label class="form-label" for="calcTotalKg">น้ำหนักรวมที่ชั่งได้ (กก.)</label>
-        <input class="form-control" id="calcTotalKg" type="text" inputmode="decimal" placeholder="เช่น 6.45">
+    <!-- Mode 1: Average Weight Calculator -->
+    <div id="calcPaneAvg">
+      <div class="calc-result-card">
+        <div class="calc-result-label" id="calcResultLabel">น้ำหนักเฉลี่ยต่อผืน</div>
+        <div class="calc-result-main" id="calcAvgKg">0.000 กก./ผืน</div>
+        <div class="calc-result-sub" id="calcAvgSub">กรอกน้ำหนักรวมและจำนวนผืนด้านล่าง</div>
       </div>
-      <div class="form-group" style="margin-bottom:8px">
-        <label class="form-label" for="calcTareKg">หักตะกร้า/ภาชนะ (กก.)</label>
-        <input class="form-control" id="calcTareKg" type="text" inputmode="decimal" placeholder="0 (เว้นว่างได้)">
+
+      <div class="calc-grid-2">
+        <div class="form-group" style="margin-bottom:8px">
+          <label class="form-label" for="calcTotalKg">น้ำหนักรวมที่ชั่งได้ (กก.)</label>
+          <input class="form-control" id="calcTotalKg" type="text" inputmode="decimal" placeholder="เช่น 6.45">
+        </div>
+        <div class="form-group" style="margin-bottom:8px">
+          <label class="form-label" for="calcTareKg">หักตะกร้า/ภาชนะ (กก.)</label>
+          <input class="form-control" id="calcTareKg" type="text" inputmode="decimal" placeholder="0 (เว้นว่างได้)">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label" for="calcQty">จำนวนผ้าที่ชั่ง (ผืน)</label>
+        <input class="form-control" id="calcQty" type="text" inputmode="numeric" value="10" placeholder="เช่น 10">
+        <div class="calc-quick-row" id="calcQuickQty">
+          <button type="button" class="calc-quick-btn" data-qty="5">5 ผืน</button>
+          <button type="button" class="calc-quick-btn active" data-qty="10">10 ผืน</button>
+          <button type="button" class="calc-quick-btn" data-qty="20">20 ผืน</button>
+          <button type="button" class="calc-quick-btn" data-qty="50">50 ผืน</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="calcAddRoundBtn" style="height:34px;font-size:12.5px">+ เก็บรอบนี้ไว้เฉลี่ยรวม</button>
+        <button type="button" class="btn" id="calcClearBtn" style="height:34px;font-size:12.5px">ล้างค่า</button>
+      </div>
+
+      <div class="calc-rounds-box" id="calcRoundsBox" style="display:none">
+        <div class="calc-rounds-head">
+          <span id="calcRoundsSummary">รวม 0 รอบ</span>
+          <button type="button" class="btn" id="calcClearRoundsBtn" style="height:26px;padding:0 8px;font-size:11.5px">ล้างรอบทั้งหมด</button>
+        </div>
+        <div class="calc-rounds-list" id="calcRoundsList"></div>
       </div>
     </div>
 
-    <div class="form-group" style="margin-bottom:10px">
-      <label class="form-label" for="calcQty">จำนวนผ้าที่ชั่ง (ผืน)</label>
-      <input class="form-control" id="calcQty" type="text" inputmode="numeric" value="10" placeholder="เช่น 10">
-      <div class="calc-quick-row" id="calcQuickQty">
-        <button type="button" class="calc-quick-btn" data-qty="5">5 ผืน</button>
-        <button type="button" class="calc-quick-btn active" data-qty="10">10 ผืน</button>
-        <button type="button" class="calc-quick-btn" data-qty="20">20 ผืน</button>
-        <button type="button" class="calc-quick-btn" data-qty="50">50 ผืน</button>
+    <!-- Mode 2: Standard Calculator -->
+    <div id="calcPaneStd" style="display:none">
+      <div class="std-screen">
+        <div class="std-expr" id="stdExpr"></div>
+        <div class="std-val" id="stdVal">0</div>
       </div>
-    </div>
+      <div class="std-pad" id="stdPad">
+        <button type="button" class="std-key fn" data-k="C">C</button>
+        <button type="button" class="std-key fn" data-k="BS">⌫</button>
+        <button type="button" class="std-key fn" data-k="%">%</button>
+        <button type="button" class="std-key op" data-k="/">÷</button>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn" id="calcAddRoundBtn" style="height:34px;font-size:12.5px">+ เก็บรอบนี้ไว้เฉลี่ยรวม</button>
-      <button type="button" class="btn" id="calcClearBtn" style="height:34px;font-size:12.5px">ล้างค่า</button>
-    </div>
+        <button type="button" class="std-key" data-k="7">7</button>
+        <button type="button" class="std-key" data-k="8">8</button>
+        <button type="button" class="std-key" data-k="9">9</button>
+        <button type="button" class="std-key op" data-k="*">×</button>
 
-    <div class="calc-rounds-box" id="calcRoundsBox" style="display:none">
-      <div class="calc-rounds-head">
-        <span id="calcRoundsSummary">รวม 0 รอบ</span>
-        <button type="button" class="btn" id="calcClearRoundsBtn" style="height:26px;padding:0 8px;font-size:11.5px">ล้างรอบทั้งหมด</button>
+        <button type="button" class="std-key" data-k="4">4</button>
+        <button type="button" class="std-key" data-k="5">5</button>
+        <button type="button" class="std-key" data-k="6">6</button>
+        <button type="button" class="std-key op" data-k="-">−</button>
+
+        <button type="button" class="std-key" data-k="1">1</button>
+        <button type="button" class="std-key" data-k="2">2</button>
+        <button type="button" class="std-key" data-k="3">3</button>
+        <button type="button" class="std-key op" data-k="+">+</button>
+
+        <button type="button" class="std-key zero" data-k="0">0</button>
+        <button type="button" class="std-key" data-k=".">.</button>
+        <button type="button" class="std-key eq" data-k="=">=</button>
       </div>
-      <div class="calc-rounds-list" id="calcRoundsList"></div>
     </div>
 
     <div class="calc-target-box" id="calcTargetBox" style="display:none">
@@ -3639,37 +3751,198 @@ document.getElementById('calcClearRoundsBtn').addEventListener('click', () => {
 document.getElementById('closeCalcBtn').addEventListener('click', () => calcModal.classList.remove('open'));
 calcModal.addEventListener('click', (e) => { if (e.target === calcModal) calcModal.classList.remove('open'); });
 
-document.getElementById('copyCalcBtn').addEventListener('click', async () => {
+// Calculator Mode Toggle ('avg' | 'std') & Standard Calculator Engine
+let calcMode = 'avg';
+const stdState = {
+  display: '0',
+  prev: null,
+  op: null,
+  resetNext: false,
+  expr: '',
+};
+
+function fmtStdNum(n) {
+  if (!isFinite(n) || isNaN(n)) return 'Error';
+  const rounded = parseFloat(n.toFixed(6));
+  return String(rounded);
+}
+
+function opSymbol(op) {
+  return op === '/' ? '÷' : (op === '*' ? '×' : (op === '-' ? '−' : '+'));
+}
+
+function renderStdCalc() {
+  document.getElementById('stdExpr').textContent = stdState.expr;
+  document.getElementById('stdVal').textContent = stdState.display;
+}
+
+function computeBinary(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '-') return a - b;
+  if (op === '*') return a * b;
+  if (op === '/') return b === 0 ? NaN : a / b;
+  return b;
+}
+
+function handleStdKey(k) {
+  if (k === 'C') {
+    stdState.display = '0';
+    stdState.prev = null;
+    stdState.op = null;
+    stdState.resetNext = false;
+    stdState.expr = '';
+    renderStdCalc();
+    return;
+  }
+  if (k === 'BS') {
+    if (stdState.resetNext || stdState.display === 'Error') {
+      stdState.display = '0';
+      stdState.resetNext = false;
+    } else {
+      stdState.display = stdState.display.length > 1 ? stdState.display.slice(0, -1) : '0';
+    }
+    renderStdCalc();
+    return;
+  }
+  if (k === '%') {
+    const cur = parseFloat(stdState.display);
+    if (!isNaN(cur)) {
+      stdState.display = fmtStdNum(cur / 100);
+      renderStdCalc();
+    }
+    return;
+  }
+  if (/^[0-9]$/.test(k)) {
+    if (stdState.resetNext || stdState.display === '0' || stdState.display === 'Error') {
+      stdState.display = k;
+      stdState.resetNext = false;
+    } else if (stdState.display.length < 14) {
+      stdState.display += k;
+    }
+    renderStdCalc();
+    return;
+  }
+  if (k === '.') {
+    if (stdState.resetNext || stdState.display === 'Error') {
+      stdState.display = '0.';
+      stdState.resetNext = false;
+    } else if (!stdState.display.includes('.')) {
+      stdState.display += '.';
+    }
+    renderStdCalc();
+    return;
+  }
+  if (['+', '-', '*', '/'].includes(k)) {
+    const cur = parseFloat(stdState.display);
+    if (isNaN(cur)) return;
+    if (stdState.op && !stdState.resetNext && stdState.prev !== null) {
+      const res = computeBinary(stdState.prev, cur, stdState.op);
+      stdState.prev = res;
+      stdState.display = fmtStdNum(res);
+    } else {
+      stdState.prev = cur;
+    }
+    stdState.op = k;
+    stdState.resetNext = true;
+    stdState.expr = `${fmtStdNum(stdState.prev)} ${opSymbol(k)}`;
+    renderStdCalc();
+    return;
+  }
+  if (k === '=') {
+    const cur = parseFloat(stdState.display);
+    if (stdState.op && stdState.prev !== null && !isNaN(cur)) {
+      const res = computeBinary(stdState.prev, cur, stdState.op);
+      stdState.expr = `${fmtStdNum(stdState.prev)} ${opSymbol(stdState.op)} ${fmtStdNum(cur)} =`;
+      stdState.display = fmtStdNum(res);
+      stdState.prev = null;
+      stdState.op = null;
+      stdState.resetNext = true;
+      renderStdCalc();
+    }
+  }
+}
+
+function setCalcMode(mode) {
+  calcMode = mode === 'std' ? 'std' : 'avg';
+  document.getElementById('calcPaneAvg').style.display = calcMode === 'avg' ? 'block' : 'none';
+  document.getElementById('calcPaneStd').style.display = calcMode === 'std' ? 'block' : 'none';
+  document.querySelectorAll('#calcModeSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cmode === calcMode);
+  });
+  if (calcMode === 'avg') {
+    setTimeout(() => calcTotalKgInp.focus(), 40);
+  } else {
+    renderStdCalc();
+  }
+}
+
+document.querySelectorAll('#calcModeSeg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => setCalcMode(btn.dataset.cmode));
+});
+
+document.querySelectorAll('#stdPad .std-key').forEach(btn => {
+  btn.addEventListener('click', () => handleStdKey(btn.dataset.k));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!calcModal.classList.contains('open') || calcMode !== 'std') return;
+  if (/^[0-9]$/.test(e.key) || ['.', '+', '-', '*', '/', '%'].includes(e.key)) {
+    e.preventDefault();
+    handleStdKey(e.key);
+  } else if (e.key === 'Enter' || e.key === '=') {
+    e.preventDefault();
+    handleStdKey('=');
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    handleStdKey('BS');
+  } else if (e.key === 'Escape') {
+    calcModal.classList.remove('open');
+  } else if (e.key.toLowerCase() === 'c') {
+    handleStdKey('C');
+  }
+});
+
+function getActiveCalcNumericValue() {
+  if (calcMode === 'std') {
+    if (stdState.op && stdState.prev !== null && !stdState.resetNext) {
+      handleStdKey('=');
+    }
+    const n = parseFloat(stdState.display);
+    return (!isNaN(n) && isFinite(n) && n > 0) ? { val: String(parseFloat(n.toFixed(3))), qty: 0 } : null;
+  }
   const r = getCurrentCalcResult();
-  if (r.avg <= 0) { showToast('ยังไม่มีค่าเฉลี่ยให้คัดลอก'); return; }
-  const val = String(parseFloat(r.avg.toFixed(3)));
+  return r.avg > 0 ? { val: String(parseFloat(r.avg.toFixed(3))), qty: r.sumQty } : null;
+}
+
+document.getElementById('copyCalcBtn').addEventListener('click', async () => {
+  const out = getActiveCalcNumericValue();
+  if (!out) { showToast('ยังไม่มีผลลัพธ์ให้คัดลอก'); return; }
   try {
-    await navigator.clipboard.writeText(val);
-    showToast(`คัดลอก ${val} กก./ผืน แล้ว`);
+    await navigator.clipboard.writeText(out.val);
+    showToast(`คัดลอกค่า ${out.val} แล้ว`);
   } catch (e) {
-    showToast(`ค่าเฉลี่ย: ${val} กก./ผืน`);
+    showToast(`ผลลัพธ์: ${out.val}`);
   }
 });
 
 document.getElementById('applyCalcBtn').addEventListener('click', () => {
   if (!lastFocusedTarget) return;
-  const r = getCurrentCalcResult();
-  if (r.avg <= 0) { showToast('กรุณากรอกน้ำหนักรวมและจำนวนผืนก่อน'); return; }
+  const out = getActiveCalcNumericValue();
+  if (!out) { showToast('ยังไม่มีตัวเลขสำหรับใส่ลงรายการ'); return; }
   const hotel = state.hotels.find(h => h.sheet === lastFocusedTarget.hotelSheet);
   if (!hotel) return;
   const item = hotel.items.find(x => x.id === lastFocusedTarget.itemId);
   if (!item) return;
 
-  const avgVal = String(parseFloat(r.avg.toFixed(3)));
-  item[lastFocusedTarget.field] = avgVal;
-  if (r.sumQty > 0) item.qty = String(r.sumQty);
+  item[lastFocusedTarget.field] = out.val;
+  if (out.qty > 0) item.qty = String(out.qty);
 
   persistState();
   queueCloudUpsert(hotel, item, true);
   renderAll();
   calcModal.classList.remove('open');
   const fieldLabel = lastFocusedTarget.field === 'small' ? 'ไซส์เล็ก' : (lastFocusedTarget.field === 'large' ? 'ไซส์ใหญ่' : 'ธรรมดา');
-  showToast(`ใส่ ${avgVal} กก. (${fieldLabel}) ลง "${item.name}" แล้ว`);
+  showToast(`ใส่ ${out.val} กก. (${fieldLabel}) ลง "${item.name}" แล้ว`);
 });
 </script>
 </body>
